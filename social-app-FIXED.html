@@ -52,15 +52,34 @@
         <div id="video-grid"></div>
     </div>
 
-    <!-- MUSIC PLAYLIST SCREEN -->
-    <div id="playlist-screen" class="screen bg-black overflow-y-auto pb-20">
-        <div class="p-4 border-b border-zinc-900 sticky top-0 bg-black z-10 flex items-center gap-4">
-            <i class="fas fa-arrow-left text-xl cursor-pointer" onclick="showScreen('home-screen')"></i>
-            <div>
-                <h2 id="playlist-title" class="font-bold text-base">Music Playlist</h2>
-                <p id="playlist-tracks" class="text-xs text-zinc-400">Sabhi songs aur videos</p>
+    <!-- MUSIC PLAYLIST SCREEN (MULTI-SONG LIST + PLAYER + VIDEOS) -->
+    <div id="playlist-screen" class="screen bg-black overflow-y-auto pb-24">
+        <div class="p-4 border-b border-zinc-900 sticky top-0 bg-black z-10 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-arrow-left text-xl cursor-pointer" onclick="showScreen('home-screen')"></i>
+                <div>
+                    <h2 id="playlist-title" class="font-bold text-base">Music Playlist</h2>
+                    <p id="playlist-tracks" class="text-xs text-zinc-400">Songs & Videos</p>
+                </div>
             </div>
+            <button onclick="document.getElementById('audioFileInput').click()" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">
+                + Add Music
+            </button>
         </div>
+
+        <!-- Active Audio Player -->
+        <div class="p-3 bg-zinc-950 border-b border-zinc-900">
+            <p id="now-playing-label" class="text-xs text-zinc-300 mb-2 truncate">Koi gaana chunein (Play karne ke liye song par tap karein)</p>
+            <audio id="mainAudioPlayer" controls class="w-full h-9"></audio>
+        </div>
+
+        <!-- Songs List -->
+        <div class="p-3 border-b border-zinc-900">
+            <p class="text-xs font-bold text-zinc-400 uppercase mb-2">Playlist Songs</p>
+            <div id="song-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Filter Chips & Videos -->
         <div id="music-chips" class="flex gap-2 p-3 overflow-x-auto border-b border-zinc-900"></div>
         <div id="playlist-grid"></div>
     </div>
@@ -127,10 +146,16 @@
     <input type="file" id="fileInput" accept="video/*" class="hidden" onchange="handleFileSelected(event)">
     <input type="file" id="cameraInput" accept="video/*" capture="environment" class="hidden" onchange="handleFileSelected(event)">
     <input type="file" id="profilePicInput" accept="image/*" class="hidden" onchange="uploadProfilePic(event)">
+    <input type="file" id="audioFileInput" accept="audio/*" multiple class="hidden" onchange="handleAudioFiles(event)">
 
     <script>
         let selectedFile = null;
         let userData = JSON.parse(localStorage.getItem('vactra_user')) || { name: "Asheesh Kumar", email: "user@vactra.app", pic: null };
+        let musicTracks = JSON.parse(localStorage.getItem('vactra_music_tracks')) || [
+            { id: 1, title: "Vactra Vibe Beat 01", artist: "Vactra Studio", src: "" },
+            { id: 2, title: "Romantic Lo-Fi Track", artist: "Vactra Studio", src: "" },
+            { id: 3, title: "Motivational Energy Loop", artist: "Vactra Studio", src: "" }
+        ];
         let db;
 
         const videoObserver = new IntersectionObserver((entries) => {
@@ -155,6 +180,69 @@
                 document.getElementById('preview-box').innerHTML = `<video src="${URL.createObjectURL(selectedFile)}" class="w-full h-full object-cover" controls autoplay loop></video>`;
                 showScreen('edit-screen');
             }
+        }
+
+        function handleAudioFiles(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            let done = 0;
+            files.forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    musicTracks.unshift({
+                        id: Date.now() + idx,
+                        title: file.name.replace(/\.[^/.]+$/, ""),
+                        artist: "My Audio",
+                        src: reader.result
+                    });
+                    done++;
+                    if (done === files.length) {
+                        localStorage.setItem('vactra_music_tracks', JSON.stringify(musicTracks));
+                        renderSongList();
+                    }
+                };
+            });
+        }
+
+        function playTrack(id) {
+            const track = musicTracks.find(t => t.id === id);
+            if (!track) return;
+            const player = document.getElementById('mainAudioPlayer');
+            const label = document.getElementById('now-playing-label');
+            if (!track.src) {
+                label.innerText = `"${track.title}" — Is demo track mein audio file nahi hai, "+ Add Music" se apna MP3 add karein.`;
+                return;
+            }
+            player.src = track.src;
+            player.play().catch(()=>{});
+            label.innerText = `Playing: ${track.title} (${track.artist})`;
+        }
+
+        function deleteTrack(id, event) {
+            event.stopPropagation();
+            musicTracks = musicTracks.filter(t => t.id !== id);
+            localStorage.setItem('vactra_music_tracks', JSON.stringify(musicTracks));
+            renderSongList();
+        }
+
+        function renderSongList() {
+            const box = document.getElementById('song-list');
+            if (!box) return;
+            box.innerHTML = musicTracks.map(t => `
+                <div onclick="playTrack(${t.id})" class="flex items-center justify-between bg-zinc-900 px-3 py-2.5 rounded-lg border border-zinc-800 cursor-pointer">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <i class="fas fa-play-circle text-red-500 text-base shrink-0"></i>
+                        <div class="truncate">
+                            <p class="text-xs font-bold truncate">${t.title}</p>
+                            <p class="text-[10px] text-zinc-400 truncate">${t.artist}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteTrack(${t.id}, event)" class="text-zinc-500 text-xs px-2">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join("");
         }
 
         function publishVideo() {
@@ -228,6 +316,7 @@
         }
 
         function openMusicPlaylist(selectedMusic) {
+            renderSongList();
             if (!db) return;
             const store = db.transaction("shorts", "readonly").objectStore("shorts");
             store.getAll().onsuccess = e => {
@@ -241,10 +330,10 @@
 
                 document.getElementById('playlist-title').innerText = selectedMusic;
                 const filtered = selectedMusic === 'All Music' ? all : all.filter(x => (x.music || "Original Sound") === selectedMusic);
-                document.getElementById('playlist-tracks').innerText = `${filtered.length} videos`;
+                document.getElementById('playlist-tracks').innerText = `${musicTracks.length} songs • ${filtered.length} videos`;
 
                 const pGrid = document.getElementById('playlist-grid');
-                pGrid.innerHTML = filtered.length ? "" : `<p class="text-zinc-400 text-sm p-4">Is music par abhi koi video nahi hai.</p>`;
+                pGrid.innerHTML = filtered.length ? "" : `<p class="text-zinc-400 text-xs p-4">Is music tag par abhi koi video nahi hai.</p>`;
                 filtered.forEach(v => {
                     const div = document.createElement('div');
                     div.className = 'grid-item';
