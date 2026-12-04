@@ -31,8 +31,8 @@
 </head>
 <body>
 
-    <!-- HOME SCREEN -->
-    <div id="home-screen" class="screen active">
+    <!-- HOME SCREEN (AB ISME SHORTS GRID KHULEGA) -->
+    <div id="home-screen" class="screen active bg-black overflow-y-auto pb-20">
         <header class="fixed top-0 w-full px-3 py-2.5 z-[5000] flex items-center gap-2 bg-black border-b border-zinc-900">
             <h1 class="text-sm font-black italic uppercase text-red-600 whitespace-nowrap">VACTRA</h1>
             <input type="text" id="searchInput" onkeyup="searchVideos()" placeholder="Search..." class="flex-1 py-1.5 px-3 rounded-full bg-zinc-900 border border-zinc-800 text-white text-xs outline-none">
@@ -40,19 +40,19 @@
                 <i class="fas fa-layer-group text-red-500"></i> Music
             </button>
         </header>
+        <div id="video-grid" class="pt-16"></div>
+    </div>
+
+    <!-- SHORTS SCREEN (AB ISME FULL FEED KHULEGA) -->
+    <div id="shorts-screen" class="screen bg-black">
+        <div class="p-4 border-b border-zinc-900 sticky top-0 bg-black z-[5000] flex items-center">
+            <i class="fas fa-arrow-left mr-4 cursor-pointer" onclick="showScreen('home-screen')"></i>
+            <span class="font-bold">Shorts Feed</span>
+        </div>
         <div class="feed" id="mainFeed"></div>
     </div>
 
-    <!-- SHORTS GRID -->
-    <div id="shorts-screen" class="screen bg-black overflow-y-auto pb-20">
-        <div class="p-4 border-b border-zinc-900 sticky top-0 bg-black z-10 flex items-center">
-            <i class="fas fa-arrow-left mr-4 cursor-pointer" onclick="showScreen('home-screen')"></i>
-            <span class="font-bold">Shorts</span>
-        </div>
-        <div id="video-grid"></div>
-    </div>
-
-    <!-- MUSIC LIBRARY / PLAYLIST SCREEN (JIOSAAVN / YOUTUBE SOUND STYLE) -->
+    <!-- MUSIC LIBRARY / PLAYLIST SCREEN -->
     <div id="playlist-screen" class="screen bg-black overflow-y-auto pb-24">
         <div class="p-4 border-b border-zinc-900 sticky top-0 bg-black z-10 flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -67,21 +67,17 @@
             </button>
         </div>
 
-        <!-- Category Chips -->
         <div id="category-chips" class="flex gap-2 p-3 overflow-x-auto border-b border-zinc-900"></div>
 
-        <!-- Preview Player -->
         <div class="p-3 bg-zinc-950 border-b border-zinc-900">
             <p id="preview-label" class="text-xs text-zinc-300 mb-1.5 truncate">Preview Player: Kisi gaane ka Play button dabayein</p>
             <audio id="libraryAudioPlayer" controls class="w-full h-9"></audio>
         </div>
 
-        <!-- Songs List -->
         <div class="p-3 border-b border-zinc-900">
             <div id="catalog-list" class="space-y-2"></div>
         </div>
 
-        <!-- Videos Using Selected Sound -->
         <div class="p-3">
             <p id="sound-videos-heading" class="text-xs font-bold text-zinc-400 uppercase mb-2">Is Sound Par Videos</p>
             <div id="playlist-grid"></div>
@@ -123,7 +119,6 @@
         </div>
         <div id="preview-box" class="w-full h-[42vh] bg-zinc-900 flex items-center justify-center"></div>
 
-        <!-- Select Song From Library For This Video -->
         <div class="px-4 pt-3">
             <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 p-3 rounded-xl">
                 <div class="min-w-0 pr-2">
@@ -151,16 +146,15 @@
         <div id="auth-content" class="p-6"></div>
     </div>
 
-    <!-- BOTTOM NAV (PURANE ICONS KE SATH) -->
+    <!-- BOTTOM NAV (PURANE ICONS KE SATH, HOME -> GRID, SHORTS -> FEED) -->
     <nav>
-        <div class="nav-item active-nav" onclick="showScreen('home-screen')"><i class="fas fa-home"></i><span>Home</span></div>
-        <div class="nav-item" onclick="showScreen('shorts-screen')"><i class="fas fa-play-circle"></i><span>Shorts</span></div>
+        <div id="nav-home" class="nav-item active-nav" onclick="setActiveNav('nav-home'); showScreen('home-screen')"><i class="fas fa-home"></i><span>Home</span></div>
+        <div id="nav-shorts" class="nav-item" onclick="setActiveNav('nav-shorts'); showScreen('shorts-screen')"><i class="fas fa-play-circle"></i><span>Shorts</span></div>
         <div class="nav-item" onclick="openCreateModal()"><i class="fas fa-plus-circle text-2xl text-red-600"></i><span>Create</span></div>
-        <div class="nav-item" onclick="openMusicLibrary('browse')"><i class="fas fa-layer-group"></i><span>Subs</span></div>
-        <div class="nav-item" onclick="handleProfileClick()"><i class="fas fa-user-circle"></i><span>You</span></div>
+        <div id="nav-subs" class="nav-item" onclick="setActiveNav('nav-subs'); openMusicLibrary('browse')"><i class="fas fa-layer-group"></i><span>Subs</span></div>
+        <div id="nav-you" class="nav-item" onclick="setActiveNav('nav-you'); handleProfileClick()"><i class="fas fa-user-circle"></i><span>You</span></div>
     </nav>
 
-    <!-- Hidden Audio For Video Playback -->
     <audio id="feedSongAudio" loop></audio>
 
     <input type="file" id="fileInput" accept="video/*" class="hidden" onchange="handleFileSelected(event)">
@@ -170,15 +164,14 @@
 
     <script>
         let selectedFile = null;
-        let pickedSongForVideo = null; // { id, title, artist, category, src }
-        let musicMode = 'browse'; // 'browse' or 'pick'
+        let pickedSongForVideo = null;
+        let musicMode = 'browse';
         let activeCategory = 'All';
         let currentPlayingTrackId = null;
         let allVideosCache = [];
 
         let userData = JSON.parse(localStorage.getItem('vactra_user')) || { name: "Asheesh Kumar", email: "user@vactra.app", pic: null };
 
-        // Royalty-free / sample placeholder tracks + user added tracks
         const defaultTracks = [
             { id: "t1", title: "Sunset Breeze (Royalty-Free)", artist: "Vactra Sound Lab", category: "Romantic", src: "" },
             { id: "t2", title: "Midnight Study Lo-Fi", artist: "Chill Beats", category: "Lo-Fi", src: "" },
@@ -196,7 +189,6 @@
             entries.forEach(entry => {
                 const videoEl = entry.target;
                 const songSrc = videoEl.getAttribute('data-song-src') || "";
-                const songTitle = videoEl.getAttribute('data-song-title') || "";
 
                 if (entry.isIntersecting) {
                     if (songSrc) {
@@ -225,6 +217,12 @@
             if (!db.objectStoreNames.contains("shorts")) db.createObjectStore("shorts", { keyPath: "id", autoIncrement: true });
         };
         req.onsuccess = e => { db = e.target.result; loadFromDB(); };
+
+        function setActiveNav(id) {
+            document.querySelectorAll('nav .nav-item').forEach(el => el.classList.remove('active-nav'));
+            const target = document.getElementById(id);
+            if (target) target.classList.add('active-nav');
+        }
 
         function openCreateModal() {
             feedSongAudio.pause();
@@ -268,6 +266,7 @@
             if (musicMode === 'pick') {
                 showScreen('edit-screen');
             } else {
+                setActiveNav('nav-home');
                 showScreen('home-screen');
             }
         }
@@ -350,6 +349,7 @@
 
             if (!selectedFile) {
                 alert(`"${track.title}" chuna gaya! Ab + Create se video chunein ya record karein.`);
+                setActiveNav('nav-home');
                 showScreen('home-screen');
                 openCreateModal();
             } else {
@@ -436,6 +436,7 @@
                     pickedSongForVideo = null;
                     updateSelectedSongUI();
                     loadFromDB();
+                    setActiveNav('nav-home');
                     showScreen('home-screen');
                 };
             };
@@ -451,7 +452,7 @@
                 allVideosCache = e.target.result || [];
                 allVideosCache.forEach(v => {
                     renderVideo(v.id, v.url, v.title, v.music || "Original Sound", v.musicSrc || "", v.tags || "");
-                    addToGrid(v.url);
+                    addToGrid(v.url, (v.title + " " + (v.music || "") + " " + (v.tags || "")).toLowerCase());
                 });
             };
         }
@@ -462,7 +463,6 @@
             card.setAttribute('data-title', (title + " " + music + " " + tags).toLowerCase());
             const handle = (userData && userData.name) ? userData.name.replace(/\s+/g, '_') : 'Creator';
             const safeMusic = music.replace(/'/g, "\\'");
-            const safeSrc = musicSrc.replace(/'/g, "\\'");
             const safeTitle = title.replace(/'/g, "\\'");
 
             card.innerHTML = `
@@ -489,9 +489,14 @@
             document.getElementById('mainFeed').prepend(card);
         }
 
-        function addToGrid(url) {
+        function addToGrid(url, searchMeta) {
             const div = document.createElement('div');
-            div.className = 'grid-item';
+            div.className = 'grid-item video-card';
+            div.setAttribute('data-title', searchMeta || "");
+            div.onclick = () => {
+                setActiveNav('nav-shorts');
+                showScreen('shorts-screen');
+            };
             div.innerHTML = `<video src="${url}" class="w-full h-full object-cover" muted></video>`;
             document.getElementById('video-grid').prepend(div);
         }
@@ -522,7 +527,7 @@
             const cards = document.getElementsByClassName('video-card');
             for (let c of cards) {
                 const t = c.getAttribute('data-title') || "";
-                c.style.display = t.includes(q) ? "flex" : "none";
+                c.style.display = t.includes(q) ? (c.classList.contains('grid-item') ? "block" : "flex") : "none";
             }
         }
 
@@ -544,7 +549,7 @@
         }
 
         function showScreen(id) {
-            if (id !== 'home-screen') feedSongAudio.pause();
+            if (id !== 'shorts-screen') feedSongAudio.pause();
             if (id !== 'playlist-screen') libraryAudioPlayer.pause();
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(id).classList.add('active');
