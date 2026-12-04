@@ -16,7 +16,7 @@
         video { width: 100%; height: 100%; object-fit: cover; }
         .sidebar { position: absolute; right: 12px; bottom: 130px; display: flex; flex-direction: column; gap: 20px; z-index: 1000; align-items: center; }
         .icon-box { text-align: center; cursor: pointer; }
-        .bottom-info { position: absolute; bottom: 30px; left: 15px; z-index: 1000; max-width: 80%; }
+        .bottom-info { position: absolute; bottom: 30px; left: 15px; z-index: 1000; max-width: 82%; }
         nav { z-index: 5000; background: #000; border-top: 1px solid #222; position: fixed; bottom: 0; width: 100%; height: 60px; display: flex; justify-content: space-around; align-items: center; }
         .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; color: #aaa; cursor: pointer; width: 20%; height: 100%; }
         .nav-item i { font-size: 18px; margin-bottom: 2px; }
@@ -36,8 +36,8 @@
         <header class="fixed top-0 w-full px-3 py-2.5 z-[5000] flex items-center gap-2 bg-black border-b border-zinc-900">
             <h1 class="text-sm font-black italic uppercase text-red-600 whitespace-nowrap">VACTRA</h1>
             <input type="text" id="searchInput" onkeyup="searchVideos()" placeholder="Search..." class="flex-1 py-1.5 px-3 rounded-full bg-zinc-900 border border-zinc-800 text-white text-xs outline-none">
-            <button onclick="openMusicPlaylist('All Music')" class="bg-zinc-800 text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-1 whitespace-nowrap">
-                <i class="fas fa-layer-group text-red-500"></i> Playlist
+            <button onclick="openMusicLibrary('browse')" class="bg-zinc-800 text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-1 whitespace-nowrap">
+                <i class="fas fa-layer-group text-red-500"></i> Music
             </button>
         </header>
         <div class="feed" id="mainFeed"></div>
@@ -52,36 +52,40 @@
         <div id="video-grid"></div>
     </div>
 
-    <!-- MUSIC PLAYLIST SCREEN (MULTI-SONG LIST + PLAYER + VIDEOS) -->
+    <!-- MUSIC LIBRARY / PLAYLIST SCREEN (JIOSAAVN / YOUTUBE SOUND STYLE) -->
     <div id="playlist-screen" class="screen bg-black overflow-y-auto pb-24">
         <div class="p-4 border-b border-zinc-900 sticky top-0 bg-black z-10 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <i class="fas fa-arrow-left text-xl cursor-pointer" onclick="showScreen('home-screen')"></i>
+                <i class="fas fa-arrow-left text-xl cursor-pointer" onclick="exitMusicScreen()"></i>
                 <div>
-                    <h2 id="playlist-title" class="font-bold text-base">Music Playlist</h2>
-                    <p id="playlist-tracks" class="text-xs text-zinc-400">Songs & Videos</p>
+                    <h2 id="playlist-title" class="font-bold text-base">Vactra Music Library</h2>
+                    <p id="playlist-subtitle" class="text-xs text-zinc-400">Sunne ke liye Play dabayein, video mein lagane ke liye Use Song</p>
                 </div>
             </div>
             <button onclick="document.getElementById('audioFileInput').click()" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">
-                + Add Music
+                + My Audio
             </button>
         </div>
 
-        <!-- Active Audio Player -->
+        <!-- Category Chips -->
+        <div id="category-chips" class="flex gap-2 p-3 overflow-x-auto border-b border-zinc-900"></div>
+
+        <!-- Preview Player -->
         <div class="p-3 bg-zinc-950 border-b border-zinc-900">
-            <p id="now-playing-label" class="text-xs text-zinc-300 mb-2 truncate">Koi gaana chunein (Play karne ke liye song par tap karein)</p>
-            <audio id="mainAudioPlayer" controls class="w-full h-9"></audio>
+            <p id="preview-label" class="text-xs text-zinc-300 mb-1.5 truncate">Preview Player: Kisi gaane ka Play button dabayein</p>
+            <audio id="libraryAudioPlayer" controls class="w-full h-9"></audio>
         </div>
 
         <!-- Songs List -->
         <div class="p-3 border-b border-zinc-900">
-            <p class="text-xs font-bold text-zinc-400 uppercase mb-2">Playlist Songs</p>
-            <div id="song-list" class="space-y-2"></div>
+            <div id="catalog-list" class="space-y-2"></div>
         </div>
 
-        <!-- Filter Chips & Videos -->
-        <div id="music-chips" class="flex gap-2 p-3 overflow-x-auto border-b border-zinc-900"></div>
-        <div id="playlist-grid"></div>
+        <!-- Videos Using Selected Sound -->
+        <div class="p-3">
+            <p id="sound-videos-heading" class="text-xs font-bold text-zinc-400 uppercase mb-2">Is Sound Par Videos</p>
+            <div id="playlist-grid"></div>
+        </div>
     </div>
 
     <!-- CREATE OPTIONS MODAL (CAMERA + GALLERY) -->
@@ -117,10 +121,23 @@
             <span class="font-bold">Edit Short</span>
             <button id="publishBtn" onclick="publishVideo()" class="bg-red-600 text-white px-4 py-1.5 rounded-full font-bold text-sm">Post</button>
         </div>
-        <div id="preview-box" class="w-full h-[45vh] bg-zinc-900 flex items-center justify-center"></div>
+        <div id="preview-box" class="w-full h-[42vh] bg-zinc-900 flex items-center justify-center"></div>
+
+        <!-- Select Song From Library For This Video -->
+        <div class="px-4 pt-3">
+            <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 p-3 rounded-xl">
+                <div class="min-w-0 pr-2">
+                    <p class="text-[11px] text-zinc-400">Selected Video Song</p>
+                    <p id="selected-song-display" class="text-xs font-bold text-white truncate">Original Sound (Koi song nahi chuna gaya)</p>
+                </div>
+                <button onclick="openMusicLibrary('pick')" class="bg-white text-black text-xs font-bold px-3 py-2 rounded-full shrink-0">
+                    Choose Song
+                </button>
+            </div>
+        </div>
+
         <div class="p-4">
             <div class="input-group"><input type="text" id="vTitle" placeholder="Video title likhein..."></div>
-            <div class="input-group"><input type="text" id="vMusic" placeholder="Music / Sound ka naam (jaise: Romantic Song)"></div>
             <div class="input-group"><input type="text" id="vTags" placeholder="#Tags"></div>
         </div>
     </div>
@@ -139,9 +156,12 @@
         <div class="nav-item active-nav" onclick="showScreen('home-screen')"><i class="fas fa-home"></i><span>Home</span></div>
         <div class="nav-item" onclick="showScreen('shorts-screen')"><i class="fas fa-play-circle"></i><span>Shorts</span></div>
         <div class="nav-item" onclick="openCreateModal()"><i class="fas fa-plus-circle text-2xl text-red-600"></i><span>Create</span></div>
-        <div class="nav-item" onclick="openMusicPlaylist('All Music')"><i class="fas fa-layer-group"></i><span>Subs</span></div>
+        <div class="nav-item" onclick="openMusicLibrary('browse')"><i class="fas fa-layer-group"></i><span>Subs</span></div>
         <div class="nav-item" onclick="handleProfileClick()"><i class="fas fa-user-circle"></i><span>You</span></div>
     </nav>
+
+    <!-- Hidden Audio For Video Playback -->
+    <audio id="feedSongAudio" loop></audio>
 
     <input type="file" id="fileInput" accept="video/*" class="hidden" onchange="handleFileSelected(event)">
     <input type="file" id="cameraInput" accept="video/*" capture="environment" class="hidden" onchange="handleFileSelected(event)">
@@ -150,26 +170,66 @@
 
     <script>
         let selectedFile = null;
+        let pickedSongForVideo = null; // { id, title, artist, category, src }
+        let musicMode = 'browse'; // 'browse' or 'pick'
+        let activeCategory = 'All';
+        let currentPlayingTrackId = null;
+        let allVideosCache = [];
+
         let userData = JSON.parse(localStorage.getItem('vactra_user')) || { name: "Asheesh Kumar", email: "user@vactra.app", pic: null };
-        let musicTracks = JSON.parse(localStorage.getItem('vactra_music_tracks')) || [
-            { id: 1, title: "Vactra Vibe Beat 01", artist: "Vactra Studio", src: "" },
-            { id: 2, title: "Romantic Lo-Fi Track", artist: "Vactra Studio", src: "" },
-            { id: 3, title: "Motivational Energy Loop", artist: "Vactra Studio", src: "" }
+
+        // Royalty-free / sample placeholder tracks + user added tracks
+        const defaultTracks = [
+            { id: "t1", title: "Sunset Breeze (Royalty-Free)", artist: "Vactra Sound Lab", category: "Romantic", src: "" },
+            { id: "t2", title: "Midnight Study Lo-Fi", artist: "Chill Beats", category: "Lo-Fi", src: "" },
+            { id: "t3", title: "Rise & Grind Beat", artist: "Creator Vault", category: "Motivational", src: "" },
+            { id: "t4", title: "Street Rhythm Loop", artist: "Indie Audio", category: "Energetic", src: "" }
         ];
+
+        let musicCatalog = JSON.parse(localStorage.getItem('vactra_music_catalog')) || defaultTracks;
         let db;
 
+        const feedSongAudio = document.getElementById('feedSongAudio');
+        const libraryAudioPlayer = document.getElementById('libraryAudioPlayer');
+
         const videoObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => { if (entry.isIntersecting) entry.target.play().catch(()=>{}); else entry.target.pause(); });
+            entries.forEach(entry => {
+                const videoEl = entry.target;
+                const songSrc = videoEl.getAttribute('data-song-src') || "";
+                const songTitle = videoEl.getAttribute('data-song-title') || "";
+
+                if (entry.isIntersecting) {
+                    if (songSrc) {
+                        videoEl.muted = true;
+                        videoEl.play().catch(()=>{});
+                        feedSongAudio.src = songSrc;
+                        feedSongAudio.play().catch(()=>{});
+                    } else {
+                        feedSongAudio.pause();
+                        feedSongAudio.src = "";
+                        videoEl.muted = false;
+                        videoEl.play().catch(()=>{});
+                    }
+                } else {
+                    videoEl.pause();
+                    if (feedSongAudio.src && songSrc && feedSongAudio.src === songSrc) {
+                        feedSongAudio.pause();
+                    }
+                }
+            });
         }, { threshold: 0.6 });
 
-        const req = indexedDB.open("VactraFinalDB", 2);
+        const req = indexedDB.open("VactraFinalDB", 3);
         req.onupgradeneeded = e => {
             db = e.target.result;
             if (!db.objectStoreNames.contains("shorts")) db.createObjectStore("shorts", { keyPath: "id", autoIncrement: true });
         };
         req.onsuccess = e => { db = e.target.result; loadFromDB(); };
 
-        function openCreateModal() { document.getElementById('create-modal').style.display = 'flex'; }
+        function openCreateModal() {
+            feedSongAudio.pause();
+            document.getElementById('create-modal').style.display = 'flex';
+        }
         function closeCreateModal() { document.getElementById('create-modal').style.display = 'none'; }
         function triggerCamera() { closeCreateModal(); document.getElementById('cameraInput').click(); }
         function triggerGallery() { closeCreateModal(); document.getElementById('fileInput').click(); }
@@ -177,93 +237,204 @@
         function handleFileSelected(e) {
             selectedFile = e.target.files[0];
             if (selectedFile) {
+                pickedSongForVideo = null;
+                updateSelectedSongUI();
                 document.getElementById('preview-box').innerHTML = `<video src="${URL.createObjectURL(selectedFile)}" class="w-full h-full object-cover" controls autoplay loop></video>`;
                 showScreen('edit-screen');
             }
+        }
+
+        function updateSelectedSongUI() {
+            const el = document.getElementById('selected-song-display');
+            if (!pickedSongForVideo) {
+                el.innerText = "Original Sound (Koi song nahi chuna gaya)";
+            } else {
+                el.innerText = `${pickedSongForVideo.title} • ${pickedSongForVideo.artist}`;
+            }
+        }
+
+        function openMusicLibrary(mode) {
+            musicMode = mode || 'browse';
+            feedSongAudio.pause();
+            renderCategoryChips();
+            renderCatalogList();
+            renderPlaylistVideos(null);
+            showScreen('playlist-screen');
+        }
+
+        function exitMusicScreen() {
+            libraryAudioPlayer.pause();
+            currentPlayingTrackId = null;
+            if (musicMode === 'pick') {
+                showScreen('edit-screen');
+            } else {
+                showScreen('home-screen');
+            }
+        }
+
+        function renderCategoryChips() {
+            const cats = ['All', 'Romantic', 'Lo-Fi', 'Motivational', 'Energetic', 'My Audio'];
+            const box = document.getElementById('category-chips');
+            box.innerHTML = cats.map(c => `
+                <button onclick="selectCategory('${c}')" class="px-3 py-1 rounded-full text-xs whitespace-nowrap ${activeCategory === c ? 'bg-red-600 text-white font-bold' : 'bg-zinc-900 text-zinc-300 border border-zinc-800'}">
+                    ${c}
+                </button>
+            `).join("");
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderCategoryChips();
+            renderCatalogList();
         }
 
         function handleAudioFiles(e) {
             const files = Array.from(e.target.files || []);
             if (!files.length) return;
             let done = 0;
-            files.forEach((file, idx) => {
+            files.forEach((file, i) => {
                 const reader = new FileReader();
                 reader.readAsDataURL(file);
                 reader.onload = () => {
-                    musicTracks.unshift({
-                        id: Date.now() + idx,
+                    musicCatalog.unshift({
+                        id: "custom_" + Date.now() + "_" + i,
                         title: file.name.replace(/\.[^/.]+$/, ""),
                         artist: "My Audio",
+                        category: "My Audio",
                         src: reader.result
                     });
                     done++;
                     if (done === files.length) {
-                        localStorage.setItem('vactra_music_tracks', JSON.stringify(musicTracks));
-                        renderSongList();
+                        localStorage.setItem('vactra_music_catalog', JSON.stringify(musicCatalog));
+                        activeCategory = 'My Audio';
+                        renderCategoryChips();
+                        renderCatalogList();
                     }
                 };
             });
         }
 
-        function playTrack(id) {
-            const track = musicTracks.find(t => t.id === id);
+        function togglePreviewTrack(trackId, event) {
+            event.stopPropagation();
+            const track = musicCatalog.find(t => t.id === trackId);
             if (!track) return;
-            const player = document.getElementById('mainAudioPlayer');
-            const label = document.getElementById('now-playing-label');
-            if (!track.src) {
-                label.innerText = `"${track.title}" — Is demo track mein audio file nahi hai, "+ Add Music" se apna MP3 add karein.`;
+            const label = document.getElementById('preview-label');
+
+            if (currentPlayingTrackId === trackId && !libraryAudioPlayer.paused) {
+                libraryAudioPlayer.pause();
+                currentPlayingTrackId = null;
+                renderCatalogList();
                 return;
             }
-            player.src = track.src;
-            player.play().catch(()=>{});
-            label.innerText = `Playing: ${track.title} (${track.artist})`;
+
+            if (!track.src) {
+                label.innerText = `"${track.title}" mein demo audio file nahi hai — upar "+ My Audio" se MP3 add karein ya "Use Song" dabayein.`;
+                return;
+            }
+
+            libraryAudioPlayer.src = track.src;
+            libraryAudioPlayer.play().catch(()=>{});
+            currentPlayingTrackId = trackId;
+            label.innerText = `Sun rahe hain: ${track.title} (${track.artist})`;
+            renderCatalogList();
         }
 
-        function deleteTrack(id, event) {
+        function useSongInVideo(trackId, event) {
             event.stopPropagation();
-            musicTracks = musicTracks.filter(t => t.id !== id);
-            localStorage.setItem('vactra_music_tracks', JSON.stringify(musicTracks));
-            renderSongList();
+            const track = musicCatalog.find(t => t.id === trackId);
+            if (!track) return;
+
+            libraryAudioPlayer.pause();
+            pickedSongForVideo = track;
+            updateSelectedSongUI();
+
+            if (!selectedFile) {
+                alert(`"${track.title}" chuna gaya! Ab + Create se video chunein ya record karein.`);
+                showScreen('home-screen');
+                openCreateModal();
+            } else {
+                showScreen('edit-screen');
+            }
         }
 
-        function renderSongList() {
-            const box = document.getElementById('song-list');
-            if (!box) return;
-            box.innerHTML = musicTracks.map(t => `
-                <div onclick="playTrack(${t.id})" class="flex items-center justify-between bg-zinc-900 px-3 py-2.5 rounded-lg border border-zinc-800 cursor-pointer">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <i class="fas fa-play-circle text-red-500 text-base shrink-0"></i>
-                        <div class="truncate">
-                            <p class="text-xs font-bold truncate">${t.title}</p>
-                            <p class="text-[10px] text-zinc-400 truncate">${t.artist}</p>
+        function renderCatalogList() {
+            const box = document.getElementById('catalog-list');
+            const list = activeCategory === 'All'
+                ? musicCatalog
+                : musicCatalog.filter(t => t.category === activeCategory);
+
+            if (!list.length) {
+                box.innerHTML = `<p class="text-xs text-zinc-400 py-3">Is category mein abhi koi song nahi hai. "+ My Audio" se song add karein.</p>`;
+                return;
+            }
+
+            box.innerHTML = list.map(t => {
+                const isPlaying = (currentPlayingTrackId === t.id && !libraryAudioPlayer.paused);
+                return `
+                    <div onclick="renderPlaylistVideos('${t.title.replace(/'/g, "\\'")}')" class="flex items-center justify-between bg-zinc-900 px-3 py-2.5 rounded-xl border border-zinc-800 cursor-pointer">
+                        <div class="flex items-center gap-3 min-w-0 pr-2">
+                            <button onclick="togglePreviewTrack('${t.id}', event)" class="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center text-red-500 shrink-0">
+                                <i class="fas ${isPlaying ? 'fa-pause' : 'fa-play'} text-xs"></i>
+                            </button>
+                            <div class="truncate">
+                                <p class="text-xs font-bold truncate">${t.title}</p>
+                                <p class="text-[10px] text-zinc-400 truncate">${t.artist} • ${t.category}</p>
+                            </div>
                         </div>
+                        <button onclick="useSongInVideo('${t.id}', event)" class="bg-white text-black text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0">
+                            Use Song
+                        </button>
                     </div>
-                    <button onclick="deleteTrack(${t.id}, event)" class="text-zinc-500 text-xs px-2">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </div>
-            `).join("");
+                `;
+            }).join("");
+        }
+
+        function renderPlaylistVideos(songTitle) {
+            const heading = document.getElementById('sound-videos-heading');
+            const grid = document.getElementById('playlist-grid');
+            const matches = songTitle
+                ? allVideosCache.filter(v => (v.music || "Original Sound") === songTitle)
+                : allVideosCache;
+
+            heading.innerText = songTitle ? `"${songTitle}" Par Videos (${matches.length})` : `Sabhi Videos (${matches.length})`;
+            grid.innerHTML = matches.length ? "" : `<p class="text-xs text-zinc-400 py-2">Is song par abhi koi video nahi bani.</p>`;
+
+            matches.forEach(v => {
+                const div = document.createElement('div');
+                div.className = 'grid-item';
+                div.innerHTML = `<video src="${v.url}" class="w-full h-full object-cover" controls></video>`;
+                grid.appendChild(div);
+            });
         }
 
         function publishVideo() {
             if (!selectedFile || !db) return;
             const btn = document.getElementById('publishBtn');
             btn.innerText = "Saving..."; btn.disabled = true;
+
             const title = document.getElementById('vTitle').value || "New Short";
-            const music = document.getElementById('vMusic').value || "Original Sound";
             const tags = document.getElementById('vTags').value || "";
+            const music = pickedSongForVideo ? pickedSongForVideo.title : "Original Sound";
+            const musicSrc = pickedSongForVideo ? (pickedSongForVideo.src || "") : "";
 
             const reader = new FileReader();
             reader.readAsDataURL(selectedFile);
             reader.onload = () => {
                 const tx = db.transaction("shorts", "readwrite");
-                tx.objectStore("shorts").add({ url: reader.result, title, music, tags });
+                tx.objectStore("shorts").add({
+                    url: reader.result,
+                    title,
+                    music,
+                    musicSrc,
+                    tags
+                });
                 tx.oncomplete = () => {
                     btn.innerText = "Post"; btn.disabled = false;
                     document.getElementById('vTitle').value = "";
-                    document.getElementById('vMusic').value = "";
                     document.getElementById('vTags').value = "";
                     selectedFile = null;
+                    pickedSongForVideo = null;
+                    updateSelectedSongUI();
                     loadFromDB();
                     showScreen('home-screen');
                 };
@@ -277,29 +448,32 @@
             feed.innerHTML = ""; grid.innerHTML = "";
             const store = db.transaction("shorts", "readonly").objectStore("shorts");
             store.getAll().onsuccess = e => {
-                const list = e.target.result || [];
-                list.forEach(v => {
-                    renderVideo(v.id, v.url, v.title, v.music || "Original Sound", v.tags || "");
+                allVideosCache = e.target.result || [];
+                allVideosCache.forEach(v => {
+                    renderVideo(v.id, v.url, v.title, v.music || "Original Sound", v.musicSrc || "", v.tags || "");
                     addToGrid(v.url);
                 });
             };
         }
 
-        function renderVideo(id, url, title, music, tags) {
+        function renderVideo(id, url, title, music, musicSrc, tags) {
             const card = document.createElement('div');
             card.className = 'card video-card';
             card.setAttribute('data-title', (title + " " + music + " " + tags).toLowerCase());
             const handle = (userData && userData.name) ? userData.name.replace(/\s+/g, '_') : 'Creator';
+            const safeMusic = music.replace(/'/g, "\\'");
+            const safeSrc = musicSrc.replace(/'/g, "\\'");
+            const safeTitle = title.replace(/'/g, "\\'");
 
             card.innerHTML = `
-                <video loop playsinline controls src="${url}"></video>
+                <video loop playsinline controls src="${url}" data-song-src="${musicSrc}" data-song-title="${music}"></video>
                 <div class="bottom-info">
                     <div class="flex items-center gap-2 mb-1">
                         <span class="font-bold text-sm">@${handle}</span>
                         <button onclick="toggleSubscribe(this)" class="bg-white text-black font-bold text-xs px-3 py-1 rounded-full">Subscribe</button>
                     </div>
                     <p class="text-sm mb-1.5">${title}</p>
-                    <button onclick="openMusicPlaylist('${music.replace(/'/g, "\\'")}')" class="flex items-center gap-2 text-xs bg-zinc-900/90 border border-zinc-700 px-3 py-1 rounded-full">
+                    <button onclick="openMusicLibrary('browse'); renderPlaylistVideos('${safeMusic}');" class="flex items-center gap-2 text-xs bg-zinc-900/90 border border-zinc-700 px-3 py-1 rounded-full">
                         <i class="fas fa-layer-group text-red-500"></i>
                         <span>${music}</span>
                     </button>
@@ -307,41 +481,12 @@
                 <div class="sidebar">
                     <div class="icon-box" onclick="this.querySelector('i').classList.toggle('text-red-500')"><i class="fas fa-heart text-2xl"></i></div>
                     <div class="icon-box" onclick="toggleComments()"><i class="fas fa-comment-dots text-2xl"></i></div>
-                    <div class="icon-box" onclick="shareVideo('${title.replace(/'/g, "\\'")}')"><i class="fas fa-share text-2xl"></i></div>
+                    <div class="icon-box" onclick="shareVideo('${safeTitle}')"><i class="fas fa-share text-2xl"></i></div>
                     <div class="icon-box" onclick="deleteVideo(${id})"><i class="fas fa-trash text-2xl text-red-500"></i></div>
                 </div>`;
             const v = card.querySelector('video');
             if (v) videoObserver.observe(v);
             document.getElementById('mainFeed').prepend(card);
-        }
-
-        function openMusicPlaylist(selectedMusic) {
-            renderSongList();
-            if (!db) return;
-            const store = db.transaction("shorts", "readonly").objectStore("shorts");
-            store.getAll().onsuccess = e => {
-                const all = e.target.result || [];
-                const songs = [...new Set(all.map(x => x.music || "Original Sound"))];
-                const chips = document.getElementById('music-chips');
-                chips.innerHTML = `<button onclick="openMusicPlaylist('All Music')" class="px-3 py-1 rounded-full text-xs ${selectedMusic==='All Music'?'bg-red-600 text-white':'bg-zinc-800 text-zinc-300'}">All</button>`;
-                songs.forEach(s => {
-                    chips.innerHTML += `<button onclick="openMusicPlaylist('${s.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full text-xs whitespace-nowrap ${selectedMusic===s?'bg-red-600 text-white':'bg-zinc-800 text-zinc-300'}">${s}</button>`;
-                });
-
-                document.getElementById('playlist-title').innerText = selectedMusic;
-                const filtered = selectedMusic === 'All Music' ? all : all.filter(x => (x.music || "Original Sound") === selectedMusic);
-                document.getElementById('playlist-tracks').innerText = `${musicTracks.length} songs • ${filtered.length} videos`;
-
-                const pGrid = document.getElementById('playlist-grid');
-                pGrid.innerHTML = filtered.length ? "" : `<p class="text-zinc-400 text-xs p-4">Is music tag par abhi koi video nahi hai.</p>`;
-                filtered.forEach(v => {
-                    const div = document.createElement('div');
-                    div.className = 'grid-item';
-                    div.innerHTML = `<video src="${v.url}" class="w-full h-full object-cover" controls></video>`;
-                    pGrid.appendChild(div);
-                });
-                showScreen('playlist-screen');
-            };
         }
 
         function addToGrid(url) {
@@ -355,7 +500,10 @@
             if (confirm("Ye video delete karein?")) {
                 const tx = db.transaction("shorts", "readwrite");
                 tx.objectStore("shorts").delete(id);
-                tx.oncomplete = () => loadFromDB();
+                tx.oncomplete = () => {
+                    feedSongAudio.pause();
+                    loadFromDB();
+                };
             }
         }
 
@@ -396,6 +544,8 @@
         }
 
         function showScreen(id) {
+            if (id !== 'home-screen') feedSongAudio.pause();
+            if (id !== 'playlist-screen') libraryAudioPlayer.pause();
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(id).classList.add('active');
         }
