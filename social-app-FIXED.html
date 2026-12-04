@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b0f19" />
   <title>Vactra Flow</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #0b0f19;
-      --card: #131a2a;
-      --card-2: #1b2438;
+      --surface: #121826;
+      --surface-2: #1a2234;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --border: rgba(255, 255, 255, 0.08);
+      --primary: #38bdf8;
+      --secondary: #818cf8;
+      --border: rgba(255, 255, 255, 0.09);
     }
 
     * {
@@ -29,57 +29,58 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 76px;
+      padding-bottom: 80px;
     }
 
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(11, 15, 25, 0.9);
+      z-index: 30;
+      background: rgba(11, 15, 25, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
       font-size: 1.15rem;
-      letter-spacing: 0.3px;
+      font-weight: 700;
     }
 
-    .brand-badge {
-      width: 32px;
-      height: 32px;
+    .brand-logo {
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #06101d;
       display: grid;
       place-items: center;
-      color: #06101d;
       font-weight: 800;
+      flex-shrink: 0;
     }
 
-    .user-chip {
-      font-size: 0.82rem;
-      background: var(--card-2);
+    .header-chip {
+      background: var(--surface-2);
       border: 1px solid var(--border);
       padding: 6px 12px;
       border-radius: 999px;
+      font-size: 0.82rem;
       color: var(--text);
-      max-width: 170px;
+      max-width: 165px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     main {
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto;
       padding: 16px;
     }
@@ -92,28 +93,27 @@
       display: block;
     }
 
-    /* Home Grid View */
-    .section-title {
+    .section-heading {
       font-size: 1rem;
       font-weight: 600;
       margin-bottom: 12px;
-      color: var(--text);
     }
 
-    .grid-feed {
+    /* Home Grid */
+    .grid-list {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
     }
 
     @media (min-width: 640px) {
-      .grid-feed {
+      .grid-list {
         grid-template-columns: repeat(3, 1fr);
       }
     }
 
     .grid-card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       overflow: hidden;
@@ -126,20 +126,36 @@
       border-color: rgba(56, 189, 248, 0.45);
     }
 
-    .thumb {
+    .thumb-box {
       aspect-ratio: 9 / 13;
-      background: linear-gradient(160deg, #1e293b, #0f172a);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 12px;
+      background: linear-gradient(160deg, #1d293d, #0d1320);
       position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+      overflow: hidden;
     }
 
-    .pill {
+    .thumb-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .tag-pill {
       position: absolute;
       top: 10px;
       left: 10px;
+      z-index: 2;
       background: rgba(0, 0, 0, 0.65);
       color: #fff;
       font-size: 0.7rem;
@@ -147,14 +163,14 @@
       border-radius: 999px;
     }
 
-    .card-meta {
+    .card-body {
       padding: 10px 12px;
     }
 
     .card-title {
       font-size: 0.92rem;
       font-weight: 600;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .card-sub {
@@ -162,28 +178,28 @@
       color: var(--muted);
     }
 
-    /* Shorts Full-Screen Feed */
-    .shorts-container {
+    /* Shorts Feed */
+    .shorts-list {
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
 
-    .short-slide {
-      background: linear-gradient(180deg, #172033 0%, #0d1322 100%);
+    .short-card {
+      background: linear-gradient(180deg, #162033 0%, #0c1220 100%);
       border: 1px solid var(--border);
       border-radius: 18px;
-      min-height: 72vh;
+      min-height: 70vh;
       padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
 
-    .short-badge {
+    .short-tag {
       align-self: flex-start;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--primary);
       border: 1px solid rgba(56, 189, 248, 0.35);
       padding: 4px 10px;
       border-radius: 999px;
@@ -191,51 +207,31 @@
       font-weight: 600;
     }
 
-    .short-center {
+    .short-main {
       text-align: center;
-      padding: 24px 10px;
+      padding: 20px 8px;
     }
 
-    .short-center h2 {
-      font-size: 1.4rem;
+    .short-main h2 {
+      font-size: 1.35rem;
       margin-bottom: 8px;
     }
 
-    .short-center p {
+    .short-main p {
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
-    .short-footer {
+    .short-bottom {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #06101d;
-    }
-
-    .btn-ghost {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    /* Profile View */
-    .profile-box {
-      background: var(--card);
+    /* Profile / You Section */
+    .profile-card {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
@@ -244,32 +240,65 @@
       gap: 16px;
     }
 
-    .profile-top {
+    .profile-header {
       display: flex;
       align-items: center;
       gap: 14px;
     }
 
-    .avatar {
+    .avatar-circle {
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       display: grid;
       place-items: center;
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 700;
       overflow: hidden;
+      flex-shrink: 0;
     }
 
-    .avatar img {
+    .avatar-circle img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
 
-    .field-group {
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #06101d;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    .input-group {
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -284,25 +313,18 @@
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
       border-radius: 10px;
+      padding: 10px 12px;
       font-size: 0.92rem;
     }
 
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    /* Bottom Nav */
-    nav {
+    /* Bottom Navigation */
+    .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      z-index: 20;
+      z-index: 30;
       background: rgba(11, 15, 25, 0.95);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
@@ -311,7 +333,7 @@
       padding: 8px 0;
     }
 
-    .nav-btn {
+    .nav-item {
       background: none;
       border: none;
       color: var(--muted);
@@ -325,229 +347,231 @@
       padding: 4px 0;
     }
 
-    .nav-btn.active {
-      color: var(--accent);
+    .nav-item.active {
+      color: var(--primary);
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <div class="brand-badge">V</div>
-      <span>Vactra Flow</span>
+      <div class="brand-logo" id="brandIcon">VF</div>
+      <span id="appTitle">Vactra Flow</span>
     </div>
-    <div class="user-chip" id="headerUserChip">@guest</div>
+    <div class="header-chip" id="headerHandleChip">@guest</div>
   </header>
 
   <main>
-    <!-- HOME: Grid View -->
+    <!-- HOME TAB -->
     <section id="view-home" class="view active">
-      <div class="section-title">Explore Grid</div>
-      <div class="grid-feed" id="gridFeed"></div>
+      <div class="section-heading">Explore Grid</div>
+      <div class="grid-list" id="homeGrid"></div>
     </section>
 
-    <!-- SHORTS: Full-Screen Feed -->
+    <!-- SHORTS TAB -->
     <section id="view-shorts" class="view">
-      <div class="shorts-container" id="shortsFeed"></div>
+      <div class="shorts-list" id="shortsList"></div>
     </section>
 
-    <!-- PROFILE / ACCOUNT -->
+    <!-- YOU / PROFILE TAB -->
     <section id="view-profile" class="view">
-      <div class="profile-box">
-        <div class="profile-top">
-          <div class="avatar" id="profileAvatar">V</div>
+      <div class="profile-card">
+        <div class="profile-header">
+          <div class="avatar-circle" id="profileAvatar">V</div>
           <div>
-            <h3 id="profileName">Guest Creator</h3>
-            <p class="card-sub" id="profileHandleDisplay">@guest</p>
-            <p class="card-sub" id="profileEmailDisplay">Not signed in with Google</p>
+            <h3 id="profileDisplayName">Guest Creator</h3>
+            <p class="card-sub" id="profileHandleText">@guest</p>
+            <p class="card-sub" id="profileEmailText">Not signed in with Google</p>
           </div>
         </div>
 
-        <div class="row">
-          <div id="googleBtnContainer"></div>
-          <button class="btn btn-ghost" id="signOutBtn" type="button" onclick="signOutUser()">Sign Out</button>
+        <div class="action-row">
+          <div id="googleSignInButton"></div>
+          <button class="btn btn-secondary" type="button" onclick="resetProfile()">Sign Out</button>
         </div>
 
-        <hr style="border: none; border-top: 1px solid var(--border);" />
+        <hr class="divider" />
 
-        <div class="field-group">
-          <label for="manualNameInput">Display Name</label>
-          <input id="manualNameInput" type="text" placeholder="Apna naam likhein" />
+        <div class="input-group">
+          <label for="displayNameInput">Display Name</label>
+          <input id="displayNameInput" type="text" placeholder="Apna naam likhein" />
         </div>
 
-        <div class="field-group">
-          <label for="manualHandleInput">Channel Handle (@username)</label>
-          <input id="manualHandleInput" type="text" placeholder="@vactra_flow" />
+        <div class="input-group">
+          <label for="handleInput">Handle (@username)</label>
+          <input id="handleInput" type="text" placeholder="@vactra_flow" />
         </div>
 
-        <div class="row">
+        <div class="action-row">
           <button class="btn btn-primary" type="button" onclick="saveManualProfile()">Save Profile / Manual ID</button>
         </div>
       </div>
     </section>
   </main>
 
-  <nav>
-    <button class="nav-btn active" id="nav-home" type="button" onclick="switchView('home')">
-      <span>▦</span>
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="tab-home" type="button" onclick="openTab('home')">
+      <span id="icon-home">▦</span>
       <span>Home</span>
     </button>
-    <button class="nav-btn" id="nav-shorts" type="button" onclick="switchView('shorts')">
-      <span>▶</span>
+    <button class="nav-item" id="tab-shorts" type="button" onclick="openTab('shorts')">
+      <span id="icon-shorts">▶</span>
       <span>Shorts</span>
     </button>
-    <button class="nav-btn" id="nav-profile" type="button" onclick="switchView('profile')">
-      <span>●</span>
+    <button class="nav-item" id="tab-profile" type="button" onclick="openTab('profile')">
+      <span id="icon-profile">●</span>
       <span>You</span>
     </button>
   </nav>
 
   <script>
     const GOOGLE_CLIENT_ID = "885296242733-94udeqf6s799prvehv109sdkbk6bjp4a.apps.googleusercontent.com";
-    const STORAGE_KEY = "vactra_flow_user_v1";
+    const PROFILE_STORAGE_KEY = "vactra_flow_profile_v1";
 
-    const items = [
-      { id: 1, title: "Raat Ki Shayari #01", creator: "@vactra_flow", tag: "Hindi Poetry" },
-      { id: 2, title: "Morning Motivation Flow", creator: "@asheesh_vactra", tag: "Shorts" },
-      { id: 3, title: "AI Story Episode 1", creator: "@vactra_studio", tag: "Animated" },
-      { id: 4, title: "Late Night Beat & Verse", creator: "@vactra_flow", tag: "Music" },
-      { id: 5, title: "Discipline Reminder", creator: "@asheesh_vactra", tag: "Mindset" },
-      { id: 6, title: "Creator Journey Update", creator: "@vactra_studio", tag: "Vlog" }
+    // Yahan har item mein apni thumbnail image URL (thumbUrl) daal sakte hain
+    const feedItems = [
+      { id: 1, title: "Raat Ki Shayari #01", creator: "@vactra_flow", tag: "Hindi Poetry", thumbUrl: "" },
+      { id: 2, title: "Morning Motivation Flow", creator: "@asheesh_vactra", tag: "Shorts", thumbUrl: "" },
+      { id: 3, title: "AI Story Episode 1", creator: "@vactra_studio", tag: "Animated", thumbUrl: "" },
+      { id: 4, title: "Late Night Beat & Verse", creator: "@vactra_flow", tag: "Music", thumbUrl: "" },
+      { id: 5, title: "Discipline Reminder", creator: "@asheesh_vactra", tag: "Mindset", thumbUrl: "" },
+      { id: 6, title: "Creator Journey Update", creator: "@vactra_studio", tag: "Vlog", thumbUrl: "" }
     ];
 
-    let currentUser = loadUser();
+    let userProfile = loadProfile();
 
-    function loadUser() {
+    function loadProfile() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
       } catch (_) {}
       return {
         name: "Guest Creator",
         handle: "@guest",
         email: "Not signed in with Google",
-        picture: "",
-        provider: "manual"
+        picture: ""
       };
     }
 
-    function saveUser(user) {
-      currentUser = user;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-      renderUserUI();
+    function persistProfile(nextProfile) {
+      userProfile = nextProfile;
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(userProfile));
+      updateProfileUI();
+      renderFeeds();
     }
 
-    function normalizeHandle(val) {
-      const clean = (val || "").trim().replace(/\s+/g, "_").replace(/^@+/, "");
-      return clean ? "@" + clean : "@guest";
+    function formatHandle(raw) {
+      const cleaned = (raw || "").trim().replace(/\s+/g, "_").replace(/^@+/, "");
+      return cleaned ? "@" + cleaned : "@guest";
     }
 
-    function renderUserUI() {
-      document.getElementById("headerUserChip").textContent = currentUser.handle;
-      document.getElementById("profileName").textContent = currentUser.name;
-      document.getElementById("profileHandleDisplay").textContent = currentUser.handle;
-      document.getElementById("profileEmailDisplay").textContent = currentUser.email || "Manual ID active";
+    function updateProfileUI() {
+      document.getElementById("headerHandleChip").textContent = userProfile.handle;
+      document.getElementById("profileDisplayName").textContent = userProfile.name;
+      document.getElementById("profileHandleText").textContent = userProfile.handle;
+      document.getElementById("profileEmailText").textContent = userProfile.email || "Manual ID active";
 
-      document.getElementById("manualNameInput").value = currentUser.name === "Guest Creator" ? "" : currentUser.name;
-      document.getElementById("manualHandleInput").value = currentUser.handle === "@guest" ? "" : currentUser.handle;
+      document.getElementById("displayNameInput").value =
+        userProfile.name === "Guest Creator" ? "" : userProfile.name;
+      document.getElementById("handleInput").value =
+        userProfile.handle === "@guest" ? "" : userProfile.handle;
 
-      const avatarEl = document.getElementById("profileAvatar");
-      if (currentUser.picture) {
-        avatarEl.innerHTML = `<img src="${currentUser.picture}" alt="Avatar" referrerpolicy="no-referrer" />`;
+      const avatar = document.getElementById("profileAvatar");
+      if (userProfile.picture) {
+        avatar.innerHTML = `<img src="${userProfile.picture}" alt="Profile Photo" referrerpolicy="no-referrer" />`;
       } else {
-        avatarEl.textContent = (currentUser.name || "V").charAt(0).toUpperCase();
+        avatar.textContent = (userProfile.name || "V").charAt(0).toUpperCase();
       }
     }
 
     function saveManualProfile() {
-      const nameVal = document.getElementById("manualNameInput").value.trim() || "Vactra Creator";
-      const handleVal = normalizeHandle(document.getElementById("manualHandleInput").value);
-      saveUser({
-        ...currentUser,
-        name: nameVal,
-        handle: handleVal,
-        provider: currentUser.provider === "google" ? "google+manual" : "manual"
+      const nameInput = document.getElementById("displayNameInput").value.trim() || "Vactra Creator";
+      const handleInput = formatHandle(document.getElementById("handleInput").value);
+      persistProfile({
+        ...userProfile,
+        name: nameInput,
+        handle: handleInput
       });
       alert("Profile save ho gaya!");
     }
 
-    function signOutUser() {
-      localStorage.removeItem(STORAGE_KEY);
-      currentUser = {
+    function resetProfile() {
+      localStorage.removeItem(PROFILE_STORAGE_KEY);
+      persistProfile({
         name: "Guest Creator",
         handle: "@guest",
         email: "Not signed in with Google",
-        picture: "",
-        provider: "manual"
-      };
-      renderUserUI();
+        picture: ""
+      });
     }
 
-    function parseJwt(token) {
-      const base64Url = token.split(".")[1];
+    function decodeJwtPayload(jwtToken) {
+      const base64Url = jwtToken.split(".")[1];
       const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-      const jsonPayload = decodeURIComponent(
+      const jsonStr = decodeURIComponent(
         atob(base64)
           .split("")
-          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .map((ch) => "%" + ("00" + ch.charCodeAt(0).toString(16)).slice(-2))
           .join("")
       );
-      return JSON.parse(jsonPayload);
+      return JSON.parse(jsonStr);
     }
 
-    function handleGoogleCredential(response) {
+    function onGoogleAuthSuccess(credentialResponse) {
       try {
-        const payload = parseJwt(response.credential);
-        const defaultHandle = normalizeHandle((payload.given_name || "vactra") + "_flow");
-        saveUser({
-          name: payload.name || "Google User",
-          handle: currentUser.handle !== "@guest" ? currentUser.handle : defaultHandle,
-          email: payload.email || "",
-          picture: payload.picture || "",
-          provider: "google"
+        const data = decodeJwtPayload(credentialResponse.credential);
+        const fallbackHandle = formatHandle((data.given_name || "vactra") + "_flow");
+        persistProfile({
+          name: data.name || "Google User",
+          handle: userProfile.handle !== "@guest" ? userProfile.handle : fallbackHandle,
+          email: data.email || "",
+          picture: data.picture || ""
         });
-      } catch (err) {
-        console.error("Google sign-in parse error:", err);
+      } catch (e) {
+        console.error("Google credential decode failed:", e);
       }
     }
 
-    function initGoogleSignIn() {
+    function setupGoogleAuth() {
       if (!window.google || !window.google.accounts || !window.google.accounts.id) {
-        setTimeout(initGoogleSignIn, 300);
+        setTimeout(setupGoogleAuth, 300);
         return;
       }
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
-        callback: handleGoogleCredential
+        callback: onGoogleAuthSuccess
       });
       window.google.accounts.id.renderButton(
-        document.getElementById("googleBtnContainer"),
+        document.getElementById("googleSignInButton"),
         { theme: "outline", size: "large", text: "signin_with" }
       );
     }
 
-    function switchView(viewName) {
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+    function openTab(tabName) {
+      document.querySelectorAll(".view").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
 
-      document.getElementById("view-" + viewName).classList.add("active");
-      document.getElementById("nav-" + viewName).classList.add("active");
+      document.getElementById("view-" + tabName).classList.add("active");
+      document.getElementById("tab-" + tabName).classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function renderFeeds() {
-      const gridEl = document.getElementById("gridFeed");
-      const shortsEl = document.getElementById("shortsFeed");
+      const homeGrid = document.getElementById("homeGrid");
+      const shortsList = document.getElementById("shortsList");
 
-      gridEl.innerHTML = items
+      homeGrid.innerHTML = feedItems
         .map(
           (item) => `
-          <div class="grid-card" onclick="switchView('shorts')">
-            <div class="thumb">
-              <span class="pill">${item.tag}</span>
-              <div class="card-title">${item.title}</div>
+          <div class="grid-card" onclick="openTab('shorts')">
+            <div class="thumb-box">
+              ${item.thumbUrl ? `<img src="${item.thumbUrl}" alt="${item.title}" />` : ""}
+              <span class="tag-pill">${item.tag}</span>
+              <div class="thumb-overlay">
+                <div class="card-title">${item.title}</div>
+              </div>
             </div>
-            <div class="card-meta">
+            <div class="card-body">
               <div class="card-sub">${item.creator}</div>
             </div>
           </div>
@@ -555,18 +579,18 @@
         )
         .join("");
 
-      shortsEl.innerHTML = items
+      shortsList.innerHTML = feedItems
         .map(
-          (item, idx) => `
-          <article class="short-slide">
-            <span class="short-badge">SHORT #${idx + 1} • ${item.tag}</span>
-            <div class="short-center">
+          (item, index) => `
+          <article class="short-card">
+            <span class="short-tag">SHORT #${index + 1} • ${item.tag}</span>
+            <div class="short-main">
               <h2>${item.title}</h2>
               <p>Posted by ${item.creator}</p>
             </div>
-            <div class="short-footer">
-              <span class="card-sub">Viewing as ${currentUser.handle}</span>
-              <button class="btn btn-ghost" type="button" onclick="switchView('home')">Grid View</button>
+            <div class="short-bottom">
+              <span class="card-sub">Viewing as ${userProfile.handle}</span>
+              <button class="btn btn-secondary" type="button" onclick="openTab('home')">Grid View</button>
             </div>
           </article>
         `
@@ -574,9 +598,9 @@
         .join("");
     }
 
-    renderUserUI();
+    updateProfileUI();
     renderFeeds();
-    initGoogleSignIn();
+    setupGoogleAuth();
   </script>
 </body>
 </html>
