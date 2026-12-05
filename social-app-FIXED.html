@@ -1,606 +1,662 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b0f19" />
-  <title>Vactra Flow</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <style>
-    :root {
-      --bg: #0b0f19;
-      --surface: #121826;
-      --surface-2: #1a2234;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #38bdf8;
-      --secondary: #818cf8;
-      --border: rgba(255, 255, 255, 0.09);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 80px;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(11, 15, 25, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      color: #06101d;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .header-chip {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      color: var(--text);
-      max-width: 165px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    main {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .view {
-      display: none;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    .section-heading {
-      font-size: 1rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    /* Home Grid */
-    .grid-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    @media (min-width: 640px) {
-      .grid-list {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .grid-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .grid-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(56, 189, 248, 0.45);
-    }
-
-    .thumb-box {
-      aspect-ratio: 9 / 13;
-      background: linear-gradient(160deg, #1d293d, #0d1320);
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      padding: 12px;
-      overflow: hidden;
-    }
-
-    .thumb-box img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .thumb-overlay {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-    }
-
-    .tag-pill {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 2;
-      background: rgba(0, 0, 0, 0.65);
-      color: #fff;
-      font-size: 0.7rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-
-    .card-body {
-      padding: 10px 12px;
-    }
-
-    .card-title {
-      font-size: 0.92rem;
-      font-weight: 600;
-      margin-bottom: 3px;
-    }
-
-    .card-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    /* Shorts Feed */
-    .shorts-list {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .short-card {
-      background: linear-gradient(180deg, #162033 0%, #0c1220 100%);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      min-height: 70vh;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .short-tag {
-      align-self: flex-start;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--primary);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-
-    .short-main {
-      text-align: center;
-      padding: 20px 8px;
-    }
-
-    .short-main h2 {
-      font-size: 1.35rem;
-      margin-bottom: 8px;
-    }
-
-    .short-main p {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .short-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    /* Profile / You Section */
-    .profile-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .profile-header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .avatar-circle {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      font-size: 1.25rem;
-      font-weight: 700;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .avatar-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #06101d;
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .divider {
-      border: none;
-      border-top: 1px solid var(--border);
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    label {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    input {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
-    }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      background: rgba(11, 15, 25, 0.95);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 0;
-    }
-
-    .nav-item {
-      background: none;
-      border: none;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 0;
-    }
-
-    .nav-item.active {
-      color: var(--primary);
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vactra Flow - Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        body { background-color: #000; color: white; font-family: sans-serif; overflow: hidden; margin: 0; }
+        .screen { height: 100vh; width: 100vw; display: none; position: absolute; top: 0; left: 0; }
+        .active { display: block; }
+        .feed { height: 100vh; scroll-snap-type: y mandatory; overflow-y: scroll; scrollbar-width: none; padding-top: 64px; padding-bottom: 70px; }
+        .feed::-webkit-scrollbar { display: none; }
+        .card { scroll-snap-align: start; height: 85vh; width: 100%; position: relative; background: #111; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+        video { width: 100%; height: 100%; object-fit: cover; }
+        .sidebar { position: absolute; right: 12px; bottom: 130px; display: flex; flex-direction: column; gap: 20px; z-index: 1000; align-items: center; }
+        .icon-box { text-align: center; cursor: pointer; }
+        .bottom-info { position: absolute; bottom: 30px; left: 15px; z-index: 1000; max-width: 82%; }
+        nav { z-index: 5000; background: #000; border-top: 1px solid #222; position: fixed; bottom: 0; width: 100%; height: 60px; display: flex; justify-content: space-around; align-items: center; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; color: #aaa; cursor: pointer; width: 20%; height: 100%; }
+        .nav-item i { font-size: 18px; margin-bottom: 2px; }
+        .active-nav { color: white; }
+        #video-grid, #playlist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 4px; }
+        .grid-item { aspect-ratio: 9/16; background: #111; overflow: hidden; position: relative; }
+        .input-group { background: #272727; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+        input { background: transparent; border: none; color: white; width: 100%; outline: none; }
+        #comment-panel { position: fixed; bottom: -100%; left: 0; width: 100%; height: 65vh; background: #1c1c1c; border-radius: 20px 20px 0 0; z-index: 7000; transition: bottom 0.3s ease-out; display: flex; flex-direction: column; }
+        .show-comments { bottom: 0 !important; }
+    </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="brand-logo" id="brandIcon">VF</div>
-      <span id="appTitle">Vactra Flow</span>
+
+    <!-- HOME SCREEN (SHORTS GRID) -->
+    <div id="home-screen" class="screen active bg-black overflow-y-auto pb-20">
+        <header class="fixed top-0 w-full px-3 py-2.5 z-[5000] flex items-center gap-2 bg-black border-b border-zinc-900">
+            <h1 class="text-sm font-black italic uppercase text-red-600 whitespace-nowrap">VACTRA</h1>
+            <input type="text" id="searchInput" onkeyup="searchVideos()" placeholder="Search..." class="flex-1 py-1.5 px-3 rounded-full bg-zinc-900 border border-zinc-800 text-white text-xs outline-none">
+            <button onclick="openMusicLibrary('browse')" class="bg-zinc-800 text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-1 whitespace-nowrap">
+                <i class="fas fa-layer-group text-red-500"></i> Music
+            </button>
+        </header>
+        <div id="video-grid" class="pt-16"></div>
     </div>
-    <div class="header-chip" id="headerHandleChip">@guest</div>
-  </header>
 
-  <main>
-    <!-- HOME TAB -->
-    <section id="view-home" class="view active">
-      <div class="section-heading">Explore Grid</div>
-      <div class="grid-list" id="homeGrid"></div>
-    </section>
-
-    <!-- SHORTS TAB -->
-    <section id="view-shorts" class="view">
-      <div class="shorts-list" id="shortsList"></div>
-    </section>
-
-    <!-- YOU / PROFILE TAB -->
-    <section id="view-profile" class="view">
-      <div class="profile-card">
-        <div class="profile-header">
-          <div class="avatar-circle" id="profileAvatar">V</div>
-          <div>
-            <h3 id="profileDisplayName">Guest Creator</h3>
-            <p class="card-sub" id="profileHandleText">@guest</p>
-            <p class="card-sub" id="profileEmailText">Not signed in with Google</p>
-          </div>
+    <!-- SHORTS SCREEN (FULL FEED) -->
+    <div id="shorts-screen" class="screen bg-black">
+        <div class="p-4 border-b border-zinc-900 sticky top-0 bg-black z-[5000] flex items-center">
+            <i class="fas fa-arrow-left mr-4 cursor-pointer" onclick="setActiveNav('nav-home'); showScreen('home-screen')"></i>
+            <span class="font-bold">Shorts Feed</span>
         </div>
+        <div class="feed" id="mainFeed"></div>
+    </div>
 
-        <div class="action-row">
-          <div id="googleSignInButton"></div>
-          <button class="btn btn-secondary" type="button" onclick="resetProfile()">Sign Out</button>
-        </div>
-
-        <hr class="divider" />
-
-        <div class="input-group">
-          <label for="displayNameInput">Display Name</label>
-          <input id="displayNameInput" type="text" placeholder="Apna naam likhein" />
-        </div>
-
-        <div class="input-group">
-          <label for="handleInput">Handle (@username)</label>
-          <input id="handleInput" type="text" placeholder="@vactra_flow" />
-        </div>
-
-        <div class="action-row">
-          <button class="btn btn-primary" type="button" onclick="saveManualProfile()">Save Profile / Manual ID</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav">
-    <button class="nav-item active" id="tab-home" type="button" onclick="openTab('home')">
-      <span id="icon-home">▦</span>
-      <span>Home</span>
-    </button>
-    <button class="nav-item" id="tab-shorts" type="button" onclick="openTab('shorts')">
-      <span id="icon-shorts">▶</span>
-      <span>Shorts</span>
-    </button>
-    <button class="nav-item" id="tab-profile" type="button" onclick="openTab('profile')">
-      <span id="icon-profile">●</span>
-      <span>You</span>
-    </button>
-  </nav>
-
-  <script>
-    const GOOGLE_CLIENT_ID = "885296242733-94udeqf6s799prvehv109sdkbk6bjp4a.apps.googleusercontent.com";
-    const PROFILE_STORAGE_KEY = "vactra_flow_profile_v1";
-
-    // Yahan har item mein apni thumbnail image URL (thumbUrl) daal sakte hain
-    const feedItems = [
-      { id: 1, title: "Raat Ki Shayari #01", creator: "@vactra_flow", tag: "Hindi Poetry", thumbUrl: "" },
-      { id: 2, title: "Morning Motivation Flow", creator: "@asheesh_vactra", tag: "Shorts", thumbUrl: "" },
-      { id: 3, title: "AI Story Episode 1", creator: "@vactra_studio", tag: "Animated", thumbUrl: "" },
-      { id: 4, title: "Late Night Beat & Verse", creator: "@vactra_flow", tag: "Music", thumbUrl: "" },
-      { id: 5, title: "Discipline Reminder", creator: "@asheesh_vactra", tag: "Mindset", thumbUrl: "" },
-      { id: 6, title: "Creator Journey Update", creator: "@vactra_studio", tag: "Vlog", thumbUrl: "" }
-    ];
-
-    let userProfile = loadProfile();
-
-    function loadProfile() {
-      try {
-        const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (_) {}
-      return {
-        name: "Guest Creator",
-        handle: "@guest",
-        email: "Not signed in with Google",
-        picture: ""
-      };
-    }
-
-    function persistProfile(nextProfile) {
-      userProfile = nextProfile;
-      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(userProfile));
-      updateProfileUI();
-      renderFeeds();
-    }
-
-    function formatHandle(raw) {
-      const cleaned = (raw || "").trim().replace(/\s+/g, "_").replace(/^@+/, "");
-      return cleaned ? "@" + cleaned : "@guest";
-    }
-
-    function updateProfileUI() {
-      document.getElementById("headerHandleChip").textContent = userProfile.handle;
-      document.getElementById("profileDisplayName").textContent = userProfile.name;
-      document.getElementById("profileHandleText").textContent = userProfile.handle;
-      document.getElementById("profileEmailText").textContent = userProfile.email || "Manual ID active";
-
-      document.getElementById("displayNameInput").value =
-        userProfile.name === "Guest Creator" ? "" : userProfile.name;
-      document.getElementById("handleInput").value =
-        userProfile.handle === "@guest" ? "" : userProfile.handle;
-
-      const avatar = document.getElementById("profileAvatar");
-      if (userProfile.picture) {
-        avatar.innerHTML = `<img src="${userProfile.picture}" alt="Profile Photo" referrerpolicy="no-referrer" />`;
-      } else {
-        avatar.textContent = (userProfile.name || "V").charAt(0).toUpperCase();
-      }
-    }
-
-    function saveManualProfile() {
-      const nameInput = document.getElementById("displayNameInput").value.trim() || "Vactra Creator";
-      const handleInput = formatHandle(document.getElementById("handleInput").value);
-      persistProfile({
-        ...userProfile,
-        name: nameInput,
-        handle: handleInput
-      });
-      alert("Profile save ho gaya!");
-    }
-
-    function resetProfile() {
-      localStorage.removeItem(PROFILE_STORAGE_KEY);
-      persistProfile({
-        name: "Guest Creator",
-        handle: "@guest",
-        email: "Not signed in with Google",
-        picture: ""
-      });
-    }
-
-    function decodeJwtPayload(jwtToken) {
-      const base64Url = jwtToken.split(".")[1];
-      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-      const jsonStr = decodeURIComponent(
-        atob(base64)
-          .split("")
-          .map((ch) => "%" + ("00" + ch.charCodeAt(0).toString(16)).slice(-2))
-          .join("")
-      );
-      return JSON.parse(jsonStr);
-    }
-
-    function onGoogleAuthSuccess(credentialResponse) {
-      try {
-        const data = decodeJwtPayload(credentialResponse.credential);
-        const fallbackHandle = formatHandle((data.given_name || "vactra") + "_flow");
-        persistProfile({
-          name: data.name || "Google User",
-          handle: userProfile.handle !== "@guest" ? userProfile.handle : fallbackHandle,
-          email: data.email || "",
-          picture: data.picture || ""
-        });
-      } catch (e) {
-        console.error("Google credential decode failed:", e);
-      }
-    }
-
-    function setupGoogleAuth() {
-      if (!window.google || !window.google.accounts || !window.google.accounts.id) {
-        setTimeout(setupGoogleAuth, 300);
-        return;
-      }
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: onGoogleAuthSuccess
-      });
-      window.google.accounts.id.renderButton(
-        document.getElementById("googleSignInButton"),
-        { theme: "outline", size: "large", text: "signin_with" }
-      );
-    }
-
-    function openTab(tabName) {
-      document.querySelectorAll(".view").forEach((el) => el.classList.remove("active"));
-      document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
-
-      document.getElementById("view-" + tabName).classList.add("active");
-      document.getElementById("tab-" + tabName).classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function renderFeeds() {
-      const homeGrid = document.getElementById("homeGrid");
-      const shortsList = document.getElementById("shortsList");
-
-      homeGrid.innerHTML = feedItems
-        .map(
-          (item) => `
-          <div class="grid-card" onclick="openTab('shorts')">
-            <div class="thumb-box">
-              ${item.thumbUrl ? `<img src="${item.thumbUrl}" alt="${item.title}" />` : ""}
-              <span class="tag-pill">${item.tag}</span>
-              <div class="thumb-overlay">
-                <div class="card-title">${item.title}</div>
-              </div>
+    <!-- MUSIC LIBRARY / PLAYLIST SCREEN -->
+    <div id="playlist-screen" class="screen bg-black overflow-y-auto pb-24">
+        <div class="p-4 border-b border-zinc-900 sticky top-0 bg-black z-10 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-arrow-left text-xl cursor-pointer" onclick="exitMusicScreen()"></i>
+                <div>
+                    <h2 id="playlist-title" class="font-bold text-base">Vactra Music Library</h2>
+                    <p id="playlist-subtitle" class="text-xs text-zinc-400">Sunne ke liye Play dabayein, video mein lagane ke liye Use Song</p>
+                </div>
             </div>
-            <div class="card-body">
-              <div class="card-sub">${item.creator}</div>
-            </div>
-          </div>
-        `
-        )
-        .join("");
+            <button onclick="document.getElementById('audioFileInput').click()" class="bg-red-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">
+                + My Audio
+            </button>
+        </div>
 
-      shortsList.innerHTML = feedItems
-        .map(
-          (item, index) => `
-          <article class="short-card">
-            <span class="short-tag">SHORT #${index + 1} • ${item.tag}</span>
-            <div class="short-main">
-              <h2>${item.title}</h2>
-              <p>Posted by ${item.creator}</p>
-            </div>
-            <div class="short-bottom">
-              <span class="card-sub">Viewing as ${userProfile.handle}</span>
-              <button class="btn btn-secondary" type="button" onclick="openTab('home')">Grid View</button>
-            </div>
-          </article>
-        `
-        )
-        .join("");
-    }
+        <div id="category-chips" class="flex gap-2 p-3 overflow-x-auto border-b border-zinc-900"></div>
 
-    updateProfileUI();
-    renderFeeds();
-    setupGoogleAuth();
-  </script>
+        <div class="p-3 bg-zinc-950 border-b border-zinc-900">
+            <p id="preview-label" class="text-xs text-zinc-300 mb-1.5 truncate">Preview Player: Kisi gaane ka Play button dabayein</p>
+            <audio id="libraryAudioPlayer" controls class="w-full h-9"></audio>
+        </div>
+
+        <div class="p-3 border-b border-zinc-900">
+            <div id="catalog-list" class="space-y-2"></div>
+        </div>
+
+        <div class="p-3">
+            <p id="sound-videos-heading" class="text-xs font-bold text-zinc-400 uppercase mb-2">Is Sound Par Videos</p>
+            <div id="playlist-grid"></div>
+        </div>
+    </div>
+
+    <!-- CREATE OPTIONS MODAL (CAMERA + GALLERY) -->
+    <div id="create-modal" class="fixed inset-0 bg-black/80 z-[8000] hidden items-end justify-center" onclick="closeCreateModal()">
+        <div class="bg-zinc-900 w-full rounded-t-2xl p-5 space-y-3 border-t border-zinc-800" onclick="event.stopPropagation()">
+            <p class="text-center font-bold text-base mb-2">Create Video</p>
+            <button onclick="triggerCamera()" class="w-full py-3.5 rounded-xl bg-red-600 text-white font-bold flex items-center justify-center gap-3">
+                <i class="fas fa-video text-lg"></i> Camera se Video Record Karein
+            </button>
+            <button onclick="triggerGallery()" class="w-full py-3.5 rounded-xl bg-zinc-800 text-white font-bold flex items-center justify-center gap-3">
+                <i class="fas fa-photo-video text-lg"></i> Gallery se Video Upload Karein
+            </button>
+            <button onclick="closeCreateModal()" class="w-full py-2.5 text-zinc-400 text-sm">Cancel</button>
+        </div>
+    </div>
+
+    <!-- COMMENTS -->
+    <div id="comment-panel">
+        <div class="p-4 border-b border-zinc-800 flex justify-between items-center">
+            <span class="font-bold text-lg text-white">Comments</span>
+            <i class="fas fa-times text-xl cursor-pointer text-white" onclick="toggleComments()"></i>
+        </div>
+        <div id="comment-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+        <div class="p-4 border-t border-zinc-800">
+            <input type="text" id="commentInput" placeholder="Add a comment..." onkeypress="if(event.key === 'Enter') sendComment()" class="w-full bg-zinc-700 p-2.5 rounded-lg text-white outline-none">
+        </div>
+    </div>
+
+    <!-- EDIT / PUBLISH SCREEN -->
+    <div id="edit-screen" class="screen bg-black overflow-y-auto pb-20">
+        <div class="p-4 flex items-center justify-between border-b border-zinc-900">
+            <i class="fas fa-arrow-left text-xl cursor-pointer" onclick="setActiveNav('nav-home'); showScreen('home-screen')"></i>
+            <span class="font-bold">Edit Short</span>
+            <button id="publishBtn" onclick="publishVideo()" class="bg-red-600 text-white px-4 py-1.5 rounded-full font-bold text-sm">Post</button>
+        </div>
+        <div id="preview-box" class="w-full h-[42vh] bg-zinc-900 flex items-center justify-center"></div>
+
+        <div class="px-4 pt-3">
+            <div class="flex items-center justify-between bg-zinc-900 border border-zinc-800 p-3 rounded-xl">
+                <div class="min-w-0 pr-2">
+                    <p class="text-[11px] text-zinc-400">Selected Video Song</p>
+                    <p id="selected-song-display" class="text-xs font-bold text-white truncate">Original Sound (Koi song nahi chuna gaya)</p>
+                </div>
+                <button onclick="openMusicLibrary('pick')" class="bg-white text-black text-xs font-bold px-3 py-2 rounded-full shrink-0">
+                    Choose Song
+                </button>
+            </div>
+        </div>
+
+        <div class="p-4">
+            <div class="input-group"><input type="text" id="vTitle" placeholder="Video title likhein..."></div>
+            <div class="input-group"><input type="text" id="vTags" placeholder="#Tags"></div>
+        </div>
+    </div>
+
+    <!-- PROFILE SCREEN -->
+    <div id="profile-screen" class="screen bg-zinc-950 overflow-y-auto pb-20">
+        <div class="p-4 border-b border-zinc-900 flex items-center">
+            <i class="fas fa-arrow-left mr-4 cursor-pointer" onclick="setActiveNav('nav-home'); showScreen('home-screen')"></i>
+            <span class="font-bold">Account</span>
+        </div>
+        <div id="auth-content" class="p-6"></div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav>
+        <div id="nav-home" class="nav-item active-nav" onclick="setActiveNav('nav-home'); showScreen('home-screen')"><i class="fas fa-home"></i><span>Home</span></div>
+        <div id="nav-shorts" class="nav-item" onclick="setActiveNav('nav-shorts'); showScreen('shorts-screen')"><i class="fas fa-play-circle"></i><span>Shorts</span></div>
+        <div class="nav-item" onclick="openCreateModal()"><i class="fas fa-plus-circle text-2xl text-red-600"></i><span>Create</span></div>
+        <div id="nav-subs" class="nav-item" onclick="setActiveNav('nav-subs'); openMusicLibrary('browse')"><i class="fas fa-layer-group"></i><span>Subs</span></div>
+        <div id="nav-you" class="nav-item" onclick="setActiveNav('nav-you'); handleProfileClick()"><i class="fas fa-user-circle"></i><span>You</span></div>
+    </nav>
+
+    <audio id="feedSongAudio" loop></audio>
+
+    <input type="file" id="fileInput" accept="video/*" class="hidden" onchange="handleFileSelected(event)">
+    <input type="file" id="cameraInput" accept="video/*" capture="environment" class="hidden" onchange="handleFileSelected(event)">
+    <input type="file" id="profilePicInput" accept="image/*" class="hidden" onchange="uploadProfilePic(event)">
+    <input type="file" id="audioFileInput" accept="audio/*" multiple class="hidden" onchange="handleAudioFiles(event)">
+
+    <script>
+        const GOOGLE_CLIENT_ID = "885296242733-94udeqf6s799prvehv109sdkbk6bjp4a.apps.googleusercontent.com";
+
+        let selectedFile = null;
+        let pickedSongForVideo = null;
+        let musicMode = 'browse';
+        let activeCategory = 'All';
+        let currentPlayingTrackId = null;
+        let allVideosCache = [];
+
+        let userData = JSON.parse(localStorage.getItem('vactra_user')) || { name: "Asheesh Kumar", email: "user@vactra.app", pic: null };
+
+        const defaultTracks = [
+            { id: "t1", title: "Sunset Breeze (Royalty-Free)", artist: "Vactra Sound Lab", category: "Romantic", src: "" },
+            { id: "t2", title: "Midnight Study Lo-Fi", artist: "Chill Beats", category: "Lo-Fi", src: "" },
+            { id: "t3", title: "Rise & Grind Beat", artist: "Creator Vault", category: "Motivational", src: "" },
+            { id: "t4", title: "Street Rhythm Loop", artist: "Indie Audio", category: "Energetic", src: "" }
+        ];
+
+        let musicCatalog = JSON.parse(localStorage.getItem('vactra_music_catalog')) || defaultTracks;
+        let db;
+
+        const feedSongAudio = document.getElementById('feedSongAudio');
+        const libraryAudioPlayer = document.getElementById('libraryAudioPlayer');
+
+        const videoObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const videoEl = entry.target;
+                const songSrc = videoEl.getAttribute('data-song-src') || "";
+
+                if (entry.isIntersecting) {
+                    if (songSrc) {
+                        videoEl.muted = true;
+                        videoEl.play().catch(()=>{});
+                        feedSongAudio.src = songSrc;
+                        feedSongAudio.play().catch(()=>{});
+                    } else {
+                        feedSongAudio.pause();
+                        feedSongAudio.src = "";
+                        videoEl.muted = false;
+                        videoEl.play().catch(()=>{});
+                    }
+                } else {
+                    videoEl.pause();
+                    if (feedSongAudio.src && songSrc && feedSongAudio.src === songSrc) {
+                        feedSongAudio.pause();
+                    }
+                }
+            });
+        }, { threshold: 0.6 });
+
+        const req = indexedDB.open("VactraFinalDB", 3);
+        req.onupgradeneeded = e => {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains("shorts")) db.createObjectStore("shorts", { keyPath: "id", autoIncrement: true });
+        };
+        req.onsuccess = e => { db = e.target.result; loadFromDB(); };
+
+        function setActiveNav(id) {
+            document.querySelectorAll('nav .nav-item').forEach(el => el.classList.remove('active-nav'));
+            const target = document.getElementById(id);
+            if (target) target.classList.add('active-nav');
+        }
+
+        function openCreateModal() {
+            feedSongAudio.pause();
+            document.getElementById('create-modal').style.display = 'flex';
+        }
+        function closeCreateModal() { document.getElementById('create-modal').style.display = 'none'; }
+        function triggerCamera() { closeCreateModal(); document.getElementById('cameraInput').click(); }
+        function triggerGallery() { closeCreateModal(); document.getElementById('fileInput').click(); }
+
+        function handleFileSelected(e) {
+            selectedFile = e.target.files[0];
+            if (selectedFile) {
+                pickedSongForVideo = null;
+                updateSelectedSongUI();
+                document.getElementById('preview-box').innerHTML = `<video src="${URL.createObjectURL(selectedFile)}" class="w-full h-full object-cover" controls autoplay loop></video>`;
+                showScreen('edit-screen');
+            }
+        }
+
+        function updateSelectedSongUI() {
+            const el = document.getElementById('selected-song-display');
+            if (!pickedSongForVideo) {
+                el.innerText = "Original Sound (Koi song nahi chuna gaya)";
+            } else {
+                el.innerText = `${pickedSongForVideo.title} • ${pickedSongForVideo.artist}`;
+            }
+        }
+
+        function openMusicLibrary(mode) {
+            musicMode = mode || 'browse';
+            feedSongAudio.pause();
+            renderCategoryChips();
+            renderCatalogList();
+            renderPlaylistVideos(null);
+            showScreen('playlist-screen');
+        }
+
+        function exitMusicScreen() {
+            libraryAudioPlayer.pause();
+            currentPlayingTrackId = null;
+            if (musicMode === 'pick') {
+                showScreen('edit-screen');
+            } else {
+                setActiveNav('nav-home');
+                showScreen('home-screen');
+            }
+        }
+
+        function renderCategoryChips() {
+            const cats = ['All', 'Romantic', 'Lo-Fi', 'Motivational', 'Energetic', 'My Audio'];
+            const box = document.getElementById('category-chips');
+            box.innerHTML = cats.map(c => `
+                <button onclick="selectCategory('${c}')" class="px-3 py-1 rounded-full text-xs whitespace-nowrap ${activeCategory === c ? 'bg-red-600 text-white font-bold' : 'bg-zinc-900 text-zinc-300 border border-zinc-800'}">
+                    ${c}
+                </button>
+            `).join("");
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderCategoryChips();
+            renderCatalogList();
+        }
+
+        function handleAudioFiles(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            let done = 0;
+            files.forEach((file, i) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    musicCatalog.unshift({
+                        id: "custom_" + Date.now() + "_" + i,
+                        title: file.name.replace(/\.[^/.]+$/, ""),
+                        artist: "My Audio",
+                        category: "My Audio",
+                        src: reader.result
+                    });
+                    done++;
+                    if (done === files.length) {
+                        localStorage.setItem('vactra_music_catalog', JSON.stringify(musicCatalog));
+                        activeCategory = 'My Audio';
+                        renderCategoryChips();
+                        renderCatalogList();
+                    }
+                };
+            });
+        }
+
+        function togglePreviewTrack(trackId, event) {
+            event.stopPropagation();
+            const track = musicCatalog.find(t => t.id === trackId);
+            if (!track) return;
+            const label = document.getElementById('preview-label');
+
+            if (currentPlayingTrackId === trackId && !libraryAudioPlayer.paused) {
+                libraryAudioPlayer.pause();
+                currentPlayingTrackId = null;
+                renderCatalogList();
+                return;
+            }
+
+            if (!track.src) {
+                label.innerText = `"${track.title}" mein demo audio file nahi hai — upar "+ My Audio" se MP3 add karein ya "Use Song" dabayein.`;
+                return;
+            }
+
+            libraryAudioPlayer.src = track.src;
+            libraryAudioPlayer.play().catch(()=>{});
+            currentPlayingTrackId = trackId;
+            label.innerText = `Sun rahe hain: ${track.title} (${track.artist})`;
+            renderCatalogList();
+        }
+
+        function useSongInVideo(trackId, event) {
+            event.stopPropagation();
+            const track = musicCatalog.find(t => t.id === trackId);
+            if (!track) return;
+
+            libraryAudioPlayer.pause();
+            pickedSongForVideo = track;
+            updateSelectedSongUI();
+
+            if (!selectedFile) {
+                alert(`"${track.title}" chuna gaya! Ab + Create se video chunein ya record karein.`);
+                setActiveNav('nav-home');
+                showScreen('home-screen');
+                openCreateModal();
+            } else {
+                showScreen('edit-screen');
+            }
+        }
+
+        function renderCatalogList() {
+            const box = document.getElementById('catalog-list');
+            const list = activeCategory === 'All'
+                ? musicCatalog
+                : musicCatalog.filter(t => t.category === activeCategory);
+
+            if (!list.length) {
+                box.innerHTML = `<p class="text-xs text-zinc-400 py-3">Is category mein abhi koi song nahi hai. "+ My Audio" se song add karein.</p>`;
+                return;
+            }
+
+            box.innerHTML = list.map(t => {
+                const isPlaying = (currentPlayingTrackId === t.id && !libraryAudioPlayer.paused);
+                return `
+                    <div onclick="renderPlaylistVideos('${t.title.replace(/'/g, "\\'")}')" class="flex items-center justify-between bg-zinc-900 px-3 py-2.5 rounded-xl border border-zinc-800 cursor-pointer">
+                        <div class="flex items-center gap-3 min-w-0 pr-2">
+                            <button onclick="togglePreviewTrack('${t.id}', event)" class="w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center text-red-500 shrink-0">
+                                <i class="fas ${isPlaying ? 'fa-pause' : 'fa-play'} text-xs"></i>
+                            </button>
+                            <div class="truncate">
+                                <p class="text-xs font-bold truncate">${t.title}</p>
+                                <p class="text-[10px] text-zinc-400 truncate">${t.artist} • ${t.category}</p>
+                            </div>
+                        </div>
+                        <button onclick="useSongInVideo('${t.id}', event)" class="bg-white text-black text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0">
+                            Use Song
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderPlaylistVideos(songTitle) {
+            const heading = document.getElementById('sound-videos-heading');
+            const grid = document.getElementById('playlist-grid');
+            const matches = songTitle
+                ? allVideosCache.filter(v => (v.music || "Original Sound") === songTitle)
+                : allVideosCache;
+
+            heading.innerText = songTitle ? `"${songTitle}" Par Videos (${matches.length})` : `Sabhi Videos (${matches.length})`;
+            grid.innerHTML = matches.length ? "" : `<p class="text-xs text-zinc-400 py-2">Is song par abhi koi video nahi bani.</p>`;
+
+            matches.forEach(v => {
+                const div = document.createElement('div');
+                div.className = 'grid-item';
+                div.innerHTML = `<video src="${v.url}" class="w-full h-full object-cover" controls></video>`;
+                grid.appendChild(div);
+            });
+        }
+
+        function publishVideo() {
+            if (!selectedFile || !db) return;
+            const btn = document.getElementById('publishBtn');
+            btn.innerText = "Saving..."; btn.disabled = true;
+
+            const title = document.getElementById('vTitle').value || "New Short";
+            const tags = document.getElementById('vTags').value || "";
+            const music = pickedSongForVideo ? pickedSongForVideo.title : "Original Sound";
+            const musicSrc = pickedSongForVideo ? (pickedSongForVideo.src || "") : "";
+
+            const reader = new FileReader();
+            reader.readAsDataURL(selectedFile);
+            reader.onload = () => {
+                const tx = db.transaction("shorts", "readwrite");
+                tx.objectStore("shorts").add({
+                    url: reader.result,
+                    title,
+                    music,
+                    musicSrc,
+                    tags
+                });
+                tx.oncomplete = () => {
+                    btn.innerText = "Post"; btn.disabled = false;
+                    document.getElementById('vTitle').value = "";
+                    document.getElementById('vTags').value = "";
+                    selectedFile = null;
+                    pickedSongForVideo = null;
+                    updateSelectedSongUI();
+                    loadFromDB();
+                    setActiveNav('nav-home');
+                    showScreen('home-screen');
+                };
+            };
+        }
+
+        function loadFromDB() {
+            if (!db) return;
+            const feed = document.getElementById('mainFeed');
+            const grid = document.getElementById('video-grid');
+            feed.innerHTML = ""; grid.innerHTML = "";
+            const store = db.transaction("shorts", "readonly").objectStore("shorts");
+            store.getAll().onsuccess = e => {
+                allVideosCache = e.target.result || [];
+                allVideosCache.forEach(v => {
+                    renderVideo(v.id, v.url, v.title, v.music || "Original Sound", v.musicSrc || "", v.tags || "");
+                    addToGrid(v.url, (v.title + " " + (v.music || "") + " " + (v.tags || "")).toLowerCase());
+                });
+            };
+        }
+
+        function renderVideo(id, url, title, music, musicSrc, tags) {
+            const card = document.createElement('div');
+            card.className = 'card video-card';
+            card.setAttribute('data-title', (title + " " + music + " " + tags).toLowerCase());
+            const handle = (userData && userData.name) ? userData.name.replace(/\s+/g, '_') : 'Creator';
+            const safeMusic = music.replace(/'/g, "\\'");
+            const safeTitle = title.replace(/'/g, "\\'");
+
+            card.innerHTML = `
+                <video loop playsinline controls src="${url}" data-song-src="${musicSrc}" data-song-title="${music}"></video>
+                <div class="bottom-info">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="font-bold text-sm">@${handle}</span>
+                        <button onclick="toggleSubscribe(this)" class="bg-white text-black font-bold text-xs px-3 py-1 rounded-full">Subscribe</button>
+                    </div>
+                    <p class="text-sm mb-1.5">${title}</p>
+                    <button onclick="openMusicLibrary('browse'); renderPlaylistVideos('${safeMusic}');" class="flex items-center gap-2 text-xs bg-zinc-900/90 border border-zinc-700 px-3 py-1 rounded-full">
+                        <i class="fas fa-layer-group text-red-500"></i>
+                        <span>${music}</span>
+                    </button>
+                </div>
+                <div class="sidebar">
+                    <div class="icon-box" onclick="this.querySelector('i').classList.toggle('text-red-500')"><i class="fas fa-heart text-2xl"></i></div>
+                    <div class="icon-box" onclick="toggleComments()"><i class="fas fa-comment-dots text-2xl"></i></div>
+                    <div class="icon-box" onclick="shareVideo('${safeTitle}')"><i class="fas fa-share text-2xl"></i></div>
+                    <div class="icon-box" onclick="deleteVideo(${id})"><i class="fas fa-trash text-2xl text-red-500"></i></div>
+                </div>`;
+            const v = card.querySelector('video');
+            if (v) videoObserver.observe(v);
+            document.getElementById('mainFeed').prepend(card);
+        }
+
+        function addToGrid(url, searchMeta) {
+            const div = document.createElement('div');
+            div.className = 'grid-item video-card';
+            div.setAttribute('data-title', searchMeta || "");
+            div.onclick = () => {
+                setActiveNav('nav-shorts');
+                showScreen('shorts-screen');
+            };
+            div.innerHTML = `<video src="${url}" class="w-full h-full object-cover" muted></video>`;
+            document.getElementById('video-grid').prepend(div);
+        }
+
+        function deleteVideo(id) {
+            if (confirm("Ye video delete karein?")) {
+                const tx = db.transaction("shorts", "readwrite");
+                tx.objectStore("shorts").delete(id);
+                tx.oncomplete = () => {
+                    feedSongAudio.pause();
+                    loadFromDB();
+                };
+            }
+        }
+
+        function toggleSubscribe(btn) {
+            if (btn.innerText === "Subscribe") {
+                btn.innerText = "Subscribed";
+                btn.className = "bg-zinc-700 text-white font-bold text-xs px-3 py-1 rounded-full";
+            } else {
+                btn.innerText = "Subscribe";
+                btn.className = "bg-white text-black font-bold text-xs px-3 py-1 rounded-full";
+            }
+        }
+
+        function searchVideos() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.getElementsByClassName('video-card');
+            for (let c of cards) {
+                const t = c.getAttribute('data-title') || "";
+                c.style.display = t.includes(q) ? (c.classList.contains('grid-item') ? "block" : "flex") : "none";
+            }
+        }
+
+        function shareVideo(title) {
+            if (navigator.share) navigator.share({ title, url: window.location.href });
+            else alert("Link copied: " + window.location.href);
+        }
+
+        function sendComment() {
+            const inp = document.getElementById('commentInput');
+            const list = document.getElementById('comment-list');
+            if (inp.value.trim()) {
+                const div = document.createElement('div');
+                div.className = "bg-zinc-800 p-2.5 rounded text-sm";
+                div.innerText = `${userData.name}: ${inp.value}`;
+                list.appendChild(div);
+                inp.value = "";
+            }
+        }
+
+        function showScreen(id) {
+            if (id !== 'shorts-screen') feedSongAudio.pause();
+            if (id !== 'playlist-screen') libraryAudioPlayer.pause();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function toggleComments() {
+            document.getElementById('comment-panel').classList.toggle('show-comments');
+        }
+
+        function handleProfileClick() {
+            updateProfileUI();
+            showScreen('profile-screen');
+            renderGoogleButton();
+        }
+
+        function decodeJwtPayload(jwtToken) {
+            const base64Url = jwtToken.split(".")[1];
+            const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+            const jsonStr = decodeURIComponent(
+                atob(base64)
+                    .split("")
+                    .map((ch) => "%" + ("00" + ch.charCodeAt(0).toString(16)).slice(-2))
+                    .join("")
+            );
+            return JSON.parse(jsonStr);
+        }
+
+        function handleGoogleCredential(response) {
+            try {
+                const data = decodeJwtPayload(response.credential);
+                userData = {
+                    name: data.name || userData.name || "Asheesh Kumar",
+                    email: data.email || userData.email || "user@vactra.app",
+                    pic: data.picture || userData.pic || null
+                };
+                localStorage.setItem('vactra_user', JSON.stringify(userData));
+                updateProfileUI();
+                renderGoogleButton();
+            } catch (err) {
+                console.error("Google sign-in error:", err);
+            }
+        }
+
+        function renderGoogleButton() {
+            const container = document.getElementById('googleBtnBox');
+            if (!container) return;
+            if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+                setTimeout(renderGoogleButton, 300);
+                return;
+            }
+            window.google.accounts.id.initialize({
+                client_id: GOOGLE_CLIENT_ID,
+                callback: handleGoogleCredential
+            });
+            container.innerHTML = "";
+            window.google.accounts.id.renderButton(container, {
+                theme: "outline",
+                size: "medium",
+                text: "signin_with"
+            });
+        }
+
+        function updateProfileUI() {
+            const box = document.getElementById('auth-content');
+            const avatar = userData.pic
+                ? `<img src="${userData.pic}" referrerpolicy="no-referrer" class="w-full h-full object-cover rounded-full">`
+                : (userData.name ? userData.name[0].toUpperCase() : "U");
+
+            box.innerHTML = `
+                <div class="text-center flex flex-col items-center">
+                    <div onclick="document.getElementById('profilePicInput').click()" class="w-24 h-24 bg-zinc-800 rounded-full flex items-center justify-center text-3xl mb-3 border-2 border-red-600 overflow-hidden cursor-pointer">
+                        ${avatar}
+                    </div>
+                    <button onclick="document.getElementById('profilePicInput').click()" class="text-xs bg-zinc-800 px-3 py-1 rounded-full mb-3">Photo Badlein</button>
+                    <h2 class="text-xl font-bold">${userData.name}</h2>
+                    <p class="text-xs text-zinc-400 mt-1">${userData.email}</p>
+                    <div id="googleBtnBox" class="mt-4 flex justify-center"></div>
+                    <button onclick="editProfile()" class="mt-4 bg-white text-black text-xs font-bold px-4 py-2 rounded-full">Naam / Email Edit</button>
+                </div>`;
+        }
+
+        function uploadProfilePic(e) {
+            const f = e.target.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.readAsDataURL(f);
+            r.onload = () => {
+                userData.pic = r.result;
+                localStorage.setItem('vactra_user', JSON.stringify(userData));
+                updateProfileUI();
+                renderGoogleButton();
+            };
+        }
+
+        function editProfile() {
+            const n = prompt("Naam:", userData.name);
+            const em = prompt("Email:", userData.email);
+            if (n && em) {
+                userData = { ...userData, name: n, email: em };
+                localStorage.setItem('vactra_user', JSON.stringify(userData));
+                updateProfileUI();
+                renderGoogleButton();
+            }
+        }
+    </script>
 </body>
 </html>
